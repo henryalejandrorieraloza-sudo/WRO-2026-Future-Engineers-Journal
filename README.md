@@ -205,6 +205,10 @@ How the car and this repository meet each rule of the *WRO 2026 Future Engineers
 | **Left** | **Right** | **Bottom** |
 | <img src="v-photos/left.jpg" width="260"> | <img src="v-photos/right.jpg" width="260"> | <img src="v-photos/bottom.jpg" width="260"> |
 
+| Open Challenge (34 s) | Obstacle Challenge (2:14) |
+|---|---|
+| <a href="https://www.youtube.com/watch?v=4p94mWkXhsk"><img src="video/thumbnails/open_challenge_thumbnail.jpg" width="380"></a> | <a href="https://www.youtube.com/watch?v=ccAdp2c7_7Y"><img src="video/thumbnails/obstacle_challenge_thumbnail.jpg" width="380"></a> |
+
 - All vehicle photos with descriptions: [v-photos](v-photos/README.md)
 - Driving videos: [video/video.md](video/video.md) — **Open Challenge:** [youtube.com/watch?v=4p94mWkXhsk](https://www.youtube.com/watch?v=4p94mWkXhsk) · **Obstacle Challenge:** [youtube.com/watch?v=ccAdp2c7_7Y](https://www.youtube.com/watch?v=ccAdp2c7_7Y) · earlier autonomous driving: [youtube.com/watch?v=J5yrJuZZ5P8](https://www.youtube.com/watch?v=J5yrJuZZ5P8). The rules ask for **one video per challenge** (Open and Obstacle), each with at least 30 s of autonomous driving; the list in `video.md` shows which ones are ready.
 
@@ -329,9 +333,21 @@ The motor uses the battery voltage directly (it is a 12 V motor); everything els
 
 **The TOF sensors take 5 V from the buck rail**, like the other sensors and the camera. The classic Nano works with 5 V logic, so the 5 V sensors talk to it directly. The cost: the servo's current peaks now share the rail with the sensors. The 3 A buck margin keeps that rail steady, and we check it with a multimeter during a servo stall while the sensors are ranging. Full budget and failure analysis: [schemes/README.md §4](schemes/README.md#4-power-system).
 
+| Schematic | Wiring diagram |
+|---|---|
+| <img src="schemes/schematic.png" width="420"> | <img src="schemes/wiring_diagram.png" width="420"> |
+
+<em>Full schematic and wiring in <a href="schemes/README.md">schemes/</a>: one 3S battery, one switch, the motor straight from the battery and every 5 V part on the CN3903 buck.</em>
+
 ### 6.2 Wiring / pin map (Arduino Nano)
 
 The PCB was designed for the Nano ESP32; after that board was damaged (journal Problem 31) we use a **classic Arduino Nano (ATmega328P)**, which has the same pin positions, so the PCB did not change.
+
+| PCB, top (soldered) | PCB, bottom (soldered) |
+|---|---|
+| <img src="schemes/pcb_soldered_top.jpg" width="380"> | <img src="schemes/pcb_soldered_back.jpg" width="380"> |
+
+<em>The PCB with every module soldered. Photos taken on the previous chassis (v3); the board has not changed.</em>
 
 | Device | Signal | Pin |
 |---|---|---|
@@ -350,6 +366,30 @@ All four TOF sensors share one I²C bus with the gyroscope. At start-up every se
 
 ### 6.3 Sensors: selection, placement and calibration
 
+<p align="center">
+<img src="schemes/sensor_topview.png" width="900" alt="Top view of the car with the field of each sensor">
+<br><em>Where each sensor is and what it is used for. Cone lengths are not to scale; the distances written on them are the real values from the code.</em>
+</p>
+
+| # | Sensor | Settings | Open Challenge | Obstacle Challenge |
+|---|---|---|---|---|
+| 1 | Front ToF VL53L1X (0x2D) | Long, 50 ms, ROI 16x8 | off (XSHUT LOW) | turn point: 40 cm to the front wall |
+| 2 | Rear ToF VL53L1X (0x2C) | Long, 50 ms, ROI 16x8 | off (XSHUT LOW) | end of back-up: 20 cm to the wall |
+| 3-4 | Side ToF VL53L1X (0x2A / 0x2B) | Long, 50 ms, ROI 16x8, 0°, ~5 cm high | lane (10 cm) + corner jump | centring + 7 cm safety |
+| 5 | Camera OV2640 (ESP32-S3-CAM) | 160° FOV, 160x120 (QQVGA), floor band only | not used | pillars, lines, direction |
+| - | BMI160 gyro (flat on PCB) | 300-sample offset, scale 1.007 | heading + 90° turns | heading + reverse turns |
+| - | N20 Hall encoder | 9.27 ticks/cm (motor running) | stop position, stall check | odometry map, stall check |
+
+<p align="center">
+<img src="schemes/sensor_layout.png" width="900" alt="Sensor placement over the field geometry, to scale">
+<br><em>Sensor placement over the field geometry (top views to scale). <b>A</b>: in the 600 mm corridor both walls are inside the 45 cm reliable range of the side ToF; in the 1000 mm corridor the outer wall (≈ 83 cm) is not, so the Open lane follows only the inner wall at 10 cm. <b>B</b>: one Obstacle corner: line seen by the 160° camera → front ToF reads 40 cm → reverse 90° turn → rear ToF reads 20 cm. <b>C</b>: why ROI 16 × 8: the default 16 × 16 cone reaches the floor at ≈ 21 cm and reads short. Source scripts: <code>schemes/sensor-diagrams/</code>.</em>
+</p>
+
+| VL53L1X (TOF400C) × 4 | BMI160 gyroscope | OV2640, 160° lens |
+|---|---|---|
+| <img src="other/components/tof400c.jpg" width="200"> | <img src="other/components/bmi160.jpg" width="200"> | <img src="other/components/ov2640.jpg" width="200"> |
+
+
 What each sensor does in each program (read from the code):
 
 | Sensor | Placement | `open_challenge` | `obstacle_challenge` | Why this placement (field geometry) |
@@ -359,7 +399,7 @@ What each sensor does in each program (read from the code):
 | **TOF REAR** (0x2C) | Rear centre, facing back | Off (XSHUT held LOW) | Ends the back-up after each reverse turn when the rear wall is **20 cm** away (30 cm by encoder if it gives no data) | After the reverse turn the rear faces the outer wall of the corner, so the back-up ends at the same place in every corner |
 | **BMI160** | Flat on the PCB | Heading hold (P + I) and 90° turns | Heading hold (P + D, + I in lane mode) and 90° reverse turns | Flat mounting makes the Z axis the turning axis; only yaw is used |
 | **Encoder** (on the motor) | Rear drive | Distances `D1`, `LSTART` for the stop at the start position; stall check | Odometry map of each straight for the pillars; back-up fallback; stall check | Measured with the motor running: 9.27 ticks per cm |
-| **Camera** | Front, slightly down, 11.7 cm ahead of the rear axle | Not used | Pillars (5–40 cm ahead), floor lines, magenta walls | Only the floor band of the picture is searched (rows 58–119 for pillars, 70–119 for lines), so objects outside the field are ignored |
+| **Camera** | Front, slightly down, 11.7 cm ahead of the rear axle | Not used | Pillars (5–40 cm ahead), floor lines, magenta walls | 160° wide-angle lens, so it also sees outside the field; that is why only the floor band of the picture is searched (rows 58–119 for pillars, 70–119 for lines), so objects outside the field are ignored |
 
 **Why TOF and not infrared or ultrasonic:** our first sensors were Sharp infrared sensors. Their output is non-linear, so noise grows with distance, and our tests showed they were unreliable beyond 50–60 cm, less than one corridor width (journal Problem 3). We also proved that the standard deviation of their readings could not tell a wall from an open side (journal Problem 2). Ultrasonic sensors have a wide cone that sees the floor and the neighbouring walls. The VL53L1X measures up to 4 m and lets us narrow its measurement area (ROI) in software.
 
@@ -883,7 +923,7 @@ Every design choice in this repository answers one of these limits. The numbers 
 
 | Risk | Mitigation |
 |---|---|
-| Main board (Nano ESP32) lost during an upload with the robot powered and USB connected; the cause is not confirmed (journal Problem 31) | Battery only reaches VIN, VM and the buck; code is uploaded with the battery **off** |
+| Previous main board (Nano ESP32; the car now uses a classic Arduino Nano, same footprint and pinout, §6.2) lost during an upload with the robot powered and USB connected; the cause is not confirmed (journal Problem 31) | Battery only reaches VIN, VM and the buck; code is uploaded with the battery **off** |
 | Fully charged battery (13.05 V) above the 12 V ratings of the motor and the Nano's VIN | Measured 24 Nov. PWM keeps the motor's average voltage at ≈ 7.7 V (Open) and ≈ 3.6 V (Obstacle); stall stop after 0.5 s; the TB6612FNG margin to its 13.5 V limit is 0.45 V; charge only as 3S HV; measure the pack before the first run ([schemes §4.4](schemes/README.md#44-fully-charged-battery-1305-v-against-the-12-v-ratings)) |
 | Servo peaks on the shared 5 V rail reach the TOF sensors | Servo stall ≈ 1.27 A (calculated from 3.3 Ω), rail peak ≈ 1.67 A of 3 A. Measure the 5 V rail under servo stall with the sensors ranging |
 | Servo held at a mechanical stop burns the bridge or winding (stall ≈ 1.27 A, ≈ 6 W of heat) | Do not hold a stop for more than a moment. The code limit on the left (5) is 5 units beyond the measured stop (10): re-check with `servo_test`; no stall timeout in the servo code yet ([schemes/datasheets/MG90_stall_current_measurement.md](schemes/datasheets/MG90_stall_current_measurement.md)) |
@@ -907,6 +947,10 @@ Every design choice in this repository answers one of these limits. The numbers 
 | Parallel parking needs reverse, and the drive gear skipped on a sudden reverse | The Obstacle corners already reverse 12 times per round with ramping, and the program is validated on the car (`docs/TESTS.md`); the parking reverse distance is still to be measured. The parking exit is in the Obstacle program; parking at the end is not (§9.7) |
 
 The complete list of the **68 problems** we found, with their causes and solutions, is in [journal §15](docs/ENGINEERING_JOURNAL.md#15-summary-of-problems-and-solutions).
+
+<p align="center"><img src="other/failures/used_burned_components.jpg" width="420">
+<br><em>Components we damaged during development (journal Problem 31 and others): the reason for the "upload with the battery off" rule above.</em></p>
+
 
 ### 10.4 Why each setting has its value
 
@@ -1032,6 +1076,10 @@ Only measured values, each with its source. Values that are still calculated are
 4. Assemble the drive train, the steering and the sensor brackets on the printed base following the [assembly order](models/README.md#5-assembly-order).
 5. Solder headers and connectors on the PCB, mount it on its supports and wire the external components following the [wiring diagram](schemes/README.md#3-wiring-diagram).
 6. Run the [hardware tests](src/hardware-tests) one by one (`motor_encoder_test`, `servo_test` to find the steering centre and limits, `tof_and_gyro_test`).
+
+| PCB designed in EasyEDA | Soldering the components |
+|---|---|
+| <img src="other/pcb-manufacturing/EasyEDA_1.png" width="380"> | <img src="other/build-process/soldering_1.jpg" width="380"> |
 
 ### 12.2 Software
 
