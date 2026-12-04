@@ -195,7 +195,7 @@ bool startOne(Side &t) {              // starts one side sensor and gives it its
   t.dev.setAddress(t.addr);           // move it to its own address (0x2A or 0x2B)
   t.dev.setDistanceMode(VL53L1X::Long);            // long range mode
   t.dev.setMeasurementTimingBudget(TOF_BUDGET_US); // 50 ms per measurement
-  t.dev.setROISize(16, 8);            // use a 16 x 8 zone of the sensor: avoids the side reflections
+  t.dev.setROISize(16, 8);            // 16 x 8: narrower vertical cone (~13.5 deg), so the beam stays on the 10 cm wall and misses the floor (README 6.3)
   t.dev.startContinuous(TOF_BUDGET_US / 1000);     // measure continuously, every 50 ms
   t.lastData = millis();              // remember that it just started
   return true;

@@ -4,6 +4,15 @@ Versions of the car and of this repository. Dates are in 2026.
 
 _v1.9.18 groups the documentation work of 23 November (night, evening and day). v1.9.19 (24 November) is the documentation review before the scoring deadline; v1.9.20 (same day) makes the README easier to read._
 
+## v1.9.41 — 25 November · Sensor layout diagrams and README images
+
+- Added `schemes/sensor_topview.png` (top view of the car with each sensor's field and use), `schemes/sensor_layout.png/.svg` (sensor placement over the field geometry, to scale, plus a side view explaining ROI 16 × 8) and `schemes/sensor_table.png`. Shown in README §6.3 with a sensor settings table. Generator scripts in `schemes/sensor-diagrams/`.
+- README: images added where §6–§12 had none: video thumbnails (§4), schematic and wiring (§6.1), PCB photos (§6.2), component photos (§6.3), damaged components (§10.3), PCB design and soldering (§12.1).
+- Camera field of view corrected to 160° (wide-angle lens, as in `schemes/purchase_list.md`); `schemes/README.md` said 68°.
+- The Nano ESP32 is now labelled as the previous main board in README §10.3 and in the PCB blocks table of `schemes/README.md` (footprint designed for the Nano ESP32; the car uses a classic Nano with the same pinout).
+- `open_challenge.ino`: the ROI 16 × 8 comment now gives the real reason (vertical cone kept off the floor). Comment only, no logic changed.
+- Committed after the 24 November scoring commit; documentation only.
+
 ## v1.9.40 — 24 November · Final parts list and commit counts
 
 - **Commit counts:** 264 commits on `main` at `ebc30c8` (149 with the author name Claude, 5 marked "via Claude"). `README` summary and §15 updated. The count was taken from the GitHub API.
