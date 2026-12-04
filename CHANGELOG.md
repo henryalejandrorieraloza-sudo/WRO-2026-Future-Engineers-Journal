@@ -4,6 +4,11 @@ Versions of the car and of this repository. Dates are in 2026.
 
 _v1.9.18 groups the documentation work of 23 November (night, evening and day). v1.9.19 (24 November) is the documentation review before the scoring deadline; v1.9.20 (same day) makes the README easier to read._
 
+## v1.9.42 — 4 December · Updated wiring diagram and printed iterations photo
+
+- `schemes/wiring_diagram.png` replaced by the final wiring diagram (every connection drawn over the real PCB layout).
+- `other/mechanical-iterations/printed_iterations_detailed.png`: photo of all printed iterations with each group labelled; it replaces the unlabelled photo in `models/README.md` (the old `printed_iterations.jpg` is kept).
+
 ## v1.9.41 — 25 November · Sensor layout diagrams and README images
 
 - Added `schemes/sensor_topview.png` (top view of the car with each sensor's field and use), `schemes/sensor_layout.png/.svg` (sensor placement over the field geometry, to scale, plus a side view explaining ROI 16 × 8) and `schemes/sensor_table.png`. Shown in README §6.3 with a sensor settings table. Generator scripts in `schemes/sensor-diagrams/`.

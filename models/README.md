@@ -119,8 +119,8 @@ All parts are in [`stl/`](stl). The "Qty" column is the number of copies needed 
 
 
 <div align="center">
-  <img src="../other/mechanical-iterations/printed_iterations.jpg" alt="All printed iterations" width="420">
-  <br><em>Parts from every iteration: bases, servo brackets, gears and knuckles that were replaced on the way to v3.</em>
+  <img src="../other/mechanical-iterations/printed_iterations_detailed.png" alt="All printed iterations, labelled" width="700">
+  <br><em>Parts from every iteration, labelled: bases v1 to v3 (steering geometry and sensor placement), differential gears and box, bevel gears and axles printed until the tolerances were right, front, rear and side sensor brackets, the v2 steering rack and arm, PCB front supports, and the top plate used for testing before the PCB arrived.</em>
 </div>
 
 **Changes from v2 to v3**
