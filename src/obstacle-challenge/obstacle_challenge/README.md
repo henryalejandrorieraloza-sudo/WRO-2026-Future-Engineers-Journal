@@ -1,84 +1,129 @@
-# Obstacle Challenge driver (`obstacle_challenge.ino`)
+# Obstacle Challenge driver, version 2 (`obstacle_challenge.ino`)
 
-Arduino Nano sketch that drives the car through the Obstacle Challenge of WRO 2026 Future Engineers. It is the **driving half** of the Obstacle Challenge. The **vision half** is [`obstacle_camera_v3_2`](../obstacle_camera_v3_2/README.md), an ESP32-S3-CAM that sends one short text line about 10 times per second to the Nano's RX pin (D0).
+Arduino Nano sketch that drives the car through the Obstacle Challenge of WRO 2026 Future Engineers. It is the **driving half**. The **vision half** is [`obstacle_camera_v4_19`](../obstacle_camera_v4_19/README.md), an ESP32-S3-CAM that sends one text line per picture to the Nano's RX pin (D0).
 
-This sketch contains two stages in one program:
+**Version 2, 4 Dec 2026.** It replaces [`obstacle_challenge_v1`](../obstacle_challenge_v1/README.md) (24 Nov), the program of runs 1–3 in `docs/TESTS.md`. It is a compact version of the team's working sketch `open_challenge_pilares_frontal.ino` (same behaviour). The code comments were translated into English on 4 Dec; the code itself was not changed. The messages printed on the Serial Monitor are still in Spanish (a short glossary is at the end).
 
-1. **Parking exit.** The car leaves its parking space before the run starts. This stage used to be a separate sketch (`obstacle_go_out_of_parking`), which has been removed.
-2. **Open challenge (laps).** The car drives 3 laps (12 corners), using the first floor line seen by the camera to choose the direction of the round, and avoids the pillars.
+One START press runs the whole round: **gyro calibration → parking exit → three laps with pillar dodging → stop**.
 
-## What changed from the previous version
+## What changed from version 1
 
-- **No USB/serial command input.** The run starts only with the START button on D10. The sketch never reads `g` or `s` from the computer. This follows rules 11.6–11.7 (no wired control while the robot moves).
-- **No start at power-on.** Power-on only calibrates the sensors and the gyro. The car does not move until START is pressed (rule 9.11: one start button).
-- **No serial emergency stop.** The car stops by itself through the safety limits listed below. The battery switch is the physical stop.
+| Item | Version 1 (24 Nov) | Version 2 (this sketch) |
+|---|---|---|
+| Direction of the round | Colour of the first floor line (blue = left, orange = right) | Chosen in the parking lot by the side ToF: the side with more space (`parkChooseDirection()`) |
+| Corner event | Next line of the locked colour; all lines ignored for 6 s after a corner | **Any** line (blue or orange) whose lowest row reaches row 70, but only **outside the window** of the straight (below) and at least 60 cm after the last turn |
+| Pillars and lines on a straight | Both all the time | **Window:** for the first 120 cm of each straight (75 cm on the first one) pillars are put on the map and lines are ignored; after it, pillars are ignored and lines are active |
+| Pillar placed from | The car position when the message arrived | The car position **when the picture was taken** (history of 16 positions, picture age 100 ms + 5 ms link) |
+| Speed on straights | `RUN_PWM` 70 | **45** |
+| Turn point (front ToF) | 40 cm, Long mode, ROI 16 × 8 | **15 cm**, Short mode, narrow ROI 6 × 6, 33 ms, median of 3 valid readings; the car must also be parallel to the straight by gyro (±3°) |
+| Back-up after the turn (rear ToF) | to 20 cm | to **45 cm** |
+| Parking exit back-up | 1200 encoder ticks | until the rear ToF reads **60 cm** (1200 ticks only without a rear ToF) |
+| Pillar clearance (`PIL_TARGET_CM`) | 17 cm | **13.5 cm** |
+| Be on the safe side before the pillar | 55 cm | **30 cm**, with a look distance of 20–40 cm |
+| Centring between the walls | 0.03 °/mm, limited to ±12° | **0.25 °/mm**, limited to ±40° |
+| Safety stops | Stop after 8 s without a corner, 4 s pre-turn, camera silent 0.5 s, stall | **No safety stops.** A stall (motor on, no encoder pulses for 0.5 s) makes the car back up 50 cm and go on. The battery switch is the emergency stop |
+| End of the round | Last line + 0.45 s | Stop when the line of corner 13 (`4 × LAPS + 1`) is seen |
+| Encoder `TICKS_PER_CM` | 9.27 | **21.5** (value in this sketch) |
 
 ## How a run goes
 
-1. **Power on.** The four ToF sensors start, the gyro bias is measured (the LED blinks), and the encoder is set to 0. The car stays still.
-2. **Press START (D10).** The parking exit runs (`PHASE_PARK`):
-   - `WAIT_SIDES`: reads the left and right side sensors. The side with more space is the exit side.
-   - `FIRST_TURN`: turns 45° with the gyro toward the open side.
-   - `DRIVE_STRAIGHT`: one very short straight section.
-   - `RETURN_TURN`: a PD counter-steer brings the heading back to 0° (parallel to the start).
-   - `PAUSE`: stops for `PARK_PAUSE_MS`.
-   - `REVERSING`: reverses `PARK_REVERSE_TICKS` encoder ticks, holding the heading at 0°.
-3. **Open challenge (`PHASE_OBSTACLE`).** The run starts in state `STRAIGHT`:
+```mermaid
+flowchart TD
+    P0([Power on]) --> P1[Start 4 ToF, BMI160, gyro bias<br/>car does not move]
+    P1 --> W{START pressed?}
+    W -- no --> W
+    W -- yes --> C[Calibrate gyro again, encoder to 0]
+    C --> PK[PARK: parking exit<br/>side ToF choose the direction of the round]
+    PK -- done or failed --> S[STRAIGHT]
+    S --> WIN{Inside the window?<br/>120 cm, first straight 75 cm}
+    WIN -- yes --> MAP[Camera pillar -> map<br/>dodge or centre between walls]
+    MAP --> S
+    WIN -- no --> LN{Line row >= 70 and armed<br/>and 60 cm after the last turn?}
+    LN -- no --> S
+    LN -- "yes, corner 13" --> DN([DONE: brake, stop])
+    LN -- "yes, corners 1 to 12" --> PT[PRE_TURN: hold the straight by gyro<br/>until front ToF 15 cm and parallel]
+    PT --> BR[BRAKE 0.5 s, wheels straight]
+    BR --> TU[TURN: 90 deg in reverse, full lock]
+    TU --> RV[REVERSE straight until rear ToF 45 cm]
+    RV -- new straight, map reset --> S
+    S -. "motor on, no encoder pulses 0.5 s" .-> UN[UNSTICK: back up 50 cm]
+    PT -. "same" .-> UN
+    UN -- back to the same state --> S
+```
+
+### 1. Power on
+
+The four ToF sensors are started (left and right: Long mode, ROI 16 × 8, 50 ms; rear: the same; front: Short mode, ROI 6 × 6, 33 ms), the BMI160 is checked and the gyro bias is measured. The car does not move. While it waits, the Serial Monitor prints the front distance (`CALIB frontal mm`), used to set `FRONT_OFFSET_MM`.
+
+### 2. START (D10)
+
+The gyro is calibrated again (0.7 s settle + 300 samples, do not touch the car) and the encoder is set to 0.
+
+### 3. Parking exit (`PARK`)
+
+| Stage (printed) | What the car does |
+|---|---|
+| `ESPERA` | Reads the left and right ToF. The side with more space is the exit side **and the direction of the whole round** (`dir`). |
+| `GIRO1` | Full lock toward that side at PWM 90 until the gyro reads 45°. |
+| `RECTO` | Wheels straight for one encoder tick (practically none). |
+| `CONTRA` | Counter-steer with a PD on the gyro (2.5, 0.03, limit 70) until the heading is back to 0° (±1°, predicted 0.12 s ahead). |
+| `PAUSA` | Stops for 0.5 s. |
+| `RETRO` | Reverses at PWM 90 holding heading 0°, slows to 75 for the last 20 cm, and stops when the rear ToF reads 60 cm (1200 ticks without a rear ToF; at most 2400 ticks). |
+
+If a stage fails (no side readings for 3 s, a turn longer than 5 s, no encoder pulses for 1.5 s), the parking exit is skipped and the laps start anyway (`parkAbort()`); the car does not stop. Without a working side ToF the parking exit is skipped and the direction is the more open side.
+
+### 4. Laps
 
 | State | What the car does |
 |---|---|
-| `STRAIGHT` | Drives and steers. A floor line seen by the camera starts a corner. Otherwise it follows the pillar map or centers between the walls. |
-| `PRE_TURN` | Keeps straight after a line until the front ToF reads `FRONT_TURN_CM`. |
-| `BRAKE` | Brakes for `BRAKE_S` with the wheels straight. |
-| `TURN` | Turns 90° **in reverse** (the steering is set to the opposite side). The gyro measures the angle. |
-| `REVERSE` | Backs up until the rear ToF reads `REAR_STOP_CM` (or `REVERSE_CM` by odometry if the rear ToF has no data). |
-| `DONE` | Stops. After the last corner (`LAPS × 4`) the car drives `FINAL_EXTRA_S` past the last line, then stops. |
+| `STRAIGHT` | Drives at PWM 45. Inside the window it records pillars and dodges them, or centres between the side walls. After the window it looks for the corner line. |
+| `PRE_TURN` | Holds the heading of the straight by gyro (PD 2.0 / 0.15). It centres gently on the outer wall only while the front wall is farther than 35 cm. It brakes when the front ToF reads 15 cm **and** the car is parallel (heading error ≤ 3°, turn rate ≤ 10 °/s), or at once if the front reads 8 cm. Fallbacks: 0.75 s without a front ToF, 1.5 s at most. |
+| `BRAKE` | Active brake for 0.5 s with the wheels straight. |
+| `TURN` | Full lock and reverse at PWM 70 until the gyro, predicted 0.12 s ahead, has turned 90° (4 s at most). The heading goal moves by exactly 90°. |
+| `REVERSE` | Backs up straight until the rear ToF reads 45 cm (30 cm by encoder without a rear ToF; 3 s at most). The side walls are learned again and the map of the new straight starts at (0, 0). |
+| `UNSTICK` | Motor on and no encoder pulses for 0.5 s in `STRAIGHT` or `PRE_TURN`: brake, wait 0.3 s, back up 50 cm holding the heading (3 s at most), then return to the same state. |
+| `DONE` | The line of corner 13 was seen: active brake, wheels straight; after 1 s the motor is released and the report (yaw, corners, time) is printed. |
 
-### Steering priority on each straight section
+### 5. The window of each straight
 
-1. **Corner:** a floor line seen by the camera starts a turn. Blue = turn left (the first line sets the direction). Orange = turn right. After a line is detected, all lines are ignored for `IGNORE_LINE_S` seconds.
-2. **Pillar avoidance:** if a pillar is on the map, the car aims to pass it on the correct side. Red pillars are passed on the **right**; green pillars on the **left**.
-3. **Pass hold:** right after a pillar is passed, the car keeps its heading for `PASS_CM` cm.
-4. **Centering:** with no pillar, the car stays between the left and right side ToF sensors.
+A straight starts at the end of a turn, with the map at (0, 0). For the first `PIL_WINDOW_CM` = 120 cm (75 cm on the first straight, `PIL_WINDOW_FIRST_CM`):
 
-The pillar map is built from the camera messages and the odometry (encoder + gyro), so the car still remembers a pillar for a short time after the camera loses sight of it.
+- every camera pillar is put on the map, and **lines are ignored** (a line cannot start a corner in the middle of a dodge);
+- after the window, pillars are ignored until the next turn, and **any** line whose lowest row reaches `LINE_TRIGGER_ROW` = 70 is the corner (if both colours are seen, the lower one). A new corner also needs 3 pictures without a line since the last one (`LINE_CLEAR_READINGS`) and 60 cm driven since the last turn (`IGNORE_AFTER_TURN_CM`).
 
-## Safety limits
+### 6. Pillar map and dodging
 
-The run ends in `DONE` (motors off) if any of these happens:
+- **Map of the straight:** x forward, y to the left, in cm, from odometry (`TICKS_PER_CM` 21.5) and the gyro heading.
+- **Picture age:** the Nano keeps the last 16 car positions (one every 20 ms or more). A pillar is placed from where the car **was** when the picture was taken (`CAM_DEFAULT_AGE_MS` 100 + `CAM_LINK_MS` 5); pictures older than 400 ms or taken before the last turn are not used.
+- **Same pillar:** a detection of the same colour within 15 cm moves the stored position 30 % toward it (50 % when it is closer than 35 cm). The map keeps the current pillar and the next one.
+- **Goal:** red is passed on the right, green on the left, with the pillar centre 13.5 cm from the car centre; the goal never moves the car toward the pillar: red `min(carY, pillarY − 13.5)`, green `max(carY, pillarY + 13.5)`.
+- **Pure pursuit:** the car must be on the goal 30 cm before the face of the pillar; the look distance is that distance limited to 20–40 cm, and the heading is `atan2(goalY − carY, look)`, limited to ±80°.
+- **Steering while dodging:** `KP_DODGE` 3.0 with damping 0.10 × turn rate; the requested heading may change by 300 °/s.
+- **After the pillar:** when the car is 5 cm past it, the next pillar becomes the current one, and for 40 cm the return toward the centre is limited to ±20°.
 
-- The front ToF never reaches `FRONT_TURN_CM` within `MAX_PRE_TURN_MS` (4 s).
-- A turn takes longer than `MAX_TURN_MS` (4 s).
-- A reverse takes longer than `MAX_REVERSE_MS` (3 s).
-- No corner is detected within `MAX_STRAIGHT_MS` (8 s).
-- The motor is on but the wheels do not move for `STALL_MS` (0.5 s), for example when the car hits a wall.
+### 7. Centring between the walls (no pillar)
 
-During the parking exit, the stage stops the run if a turn takes longer than 5 s, or if the encoder gives no pulses for `PARK_STALL_MS` (1.5 s).
-
-If the camera messages stop, the car stops driving until they come back (`CAMERA_TIMEOUT_MS` = 0.5 s). It does not end the run.
+`latErr = (left − right) / 2` in mm; heading correction `0.25 × latErr + latI` (integral 0.02, limited to ±8), limited to ±40°, changing at most 120 °/s; heading PI with `KP_HEAD` 2.0 and `KI_HEAD` 4.0. A wall counts only after 5 readings closer than 90 cm in a row; a reading above 120 cm is not a wall. A wall closer than 20 cm turns the correction fully away from it.
 
 ## Main constants (top of the sketch)
 
 | Constant | Value | Meaning |
 |---|---|---|
-| `LAPS` | 3 | 3 laps = 12 corners |
-| `RUN_PWM`, `TURN_PWM`, `REVERSE_PWM` | 70 | Motor power (0–255) on straights, turns and reverses |
-| `FRONT_TURN_CM` | 40 | Front distance at which the car brakes to turn after a line |
-| `BRAKE_S` | 0.5 | Braking time before reversing into the turn |
-| `REAR_STOP_CM` | 20 | Rear distance at which the reverse ends |
-| `FINAL_EXTRA_S` | 0.45 | Drive time after the last line, then stop |
-| `IGNORE_LINE_S` | 6.0 | Time after a line during which other lines are ignored |
-| `TARGET_CM`, `PASS_CM`, `RETURN_AFTER_CM` | 17, 30, 25 | Pillar clearance, pass-hold distance and "passed" distance |
-| `KP_HEAD`, `KD_HEAD`, `KI_HEAD` | 2.5, 0.03, 4.0 | Steering PID gains (heading) |
-| `PARK_FIRST_ANGLE_DEG` | 45 | Parking exit turn angle |
-| `PARK_REVERSE_TICKS` | 1200 | Parking reverse distance in encoder ticks (see the note below) |
-| `TICKS_PER_CM` | 9.27 | Encoder ticks per cm |
-
-**Open items to check on the car:**
-
-- `PARK_REVERSE_TICKS` is 1200, confirmed by the team on the car (24 Nov 2026). The 597 ticks from five wheel turns (5 × π × 4.1 cm × 9.27 ticks/cm) are a calculation only and are not used.
-- `TICKS_PER_CM` is 9.27, the value in the code, measured on 21 Nov with the motor running (190 ticks over 20.5 cm). The 16.1 value of 28 Oct (a 100 cm run that read 97 cm) is not used. Henry confirmed on 24 Nov that the two values differ by about 1.7×. Run a 100 cm check with the final code before the competition.
-- `STEER_CENTER` is 85 and the limits are `STEER_CENTER` ± `STEER_RANGE` (80) = 5 / 165, the same as the Open program (aligned on 24 Nov 2026). The protractor stops of 10 and 170 are the record of the test in `docs/TESTS.md`.
+| `LAPS`, `STOP_CORNER` | 3, 13 | 12 turns, stop at the line of corner 13 |
+| `RUN_PWM`, `TURN_PWM`, `REVERSE_PWM` | 45, 70, 70 | Motor power (0–255) |
+| `FRONT_TURN_CM` | 15 | Front distance at which the car brakes before the turn |
+| `FRONT_ROI`, `FRONT_BUDGET_US`, `FRONT_OFFSET_MM` | 6, 33000, 0 | Front ToF: narrow cone, 33 ms, calibration offset |
+| `REAR_STOP_CM`, `REVERSE_CM` | 45, 30 | End of the back-up by rear ToF / by encoder |
+| `BRAKE_S`, `MAX_PRE_TURN_MS` | 0.5 s, 1.5 s | Brake before the turn / longest pre-turn |
+| `LINE_TRIGGER_ROW`, `LINE_CLEAR_READINGS`, `IGNORE_AFTER_TURN_CM` | 70, 3, 60 cm | Corner line rules |
+| `PIL_WINDOW_CM`, `PIL_WINDOW_FIRST_CM` | 120, 75 cm | Window of the straight |
+| `PIL_TARGET_CM`, `PIL_ARRIVE_BEFORE_CM`, `PIL_LOOK_MIN_CM` / `MAX` | 13.5, 30, 20 / 40 cm | Dodging geometry |
+| `PIL_RETURN_AFTER_CM`, `PIL_BACK_CM`, `PIL_BACK_MAX_DEG` | 5 cm, 40 cm, 20° | After a pillar |
+| `KP_HEAD`, `KI_HEAD`, `KP_DODGE`, `PIL_KD_DODGE` | 2.0, 4.0, 3.0, 0.10 | Steering gains |
+| `K_LAT`, `KI_LAT`, `LAT_MAX_DEG`, `SAFE_WALL_MM` | 0.25, 0.02, 40°, 200 mm | Wall centring |
+| `PARK_FIRST_ANGLE_DEG`, `PARK_REAR_STOP_CM` | 45°, 60 cm | Parking exit |
+| `UNSTICK_STALL_MS`, `UNSTICK_BACK_CM` | 500 ms, 50 cm | Stall recovery |
+| `TICKS_PER_CM`, `GYRO_SCALE`, `STEER_CENTER` ± `STEER_RANGE` | 21.5, 1.007, 85 ± 80 | Car constants |
 
 ## Pins
 
@@ -90,21 +135,34 @@ If the camera messages stop, the car stops driving until they come back (`CAMERA
 | START button | D10 (INPUT_PULLUP, active LOW) |
 | LED | D13 |
 | Camera data in | D0 (RX, from the camera TX on GPIO43) |
-| ToF XSHUT pins | left A3, right A2, rear A0, front A1 |
+| ToF XSHUT pins | left A3, right A2, front A1, rear A0 |
 | ToF I²C addresses | left `0x2A`, right `0x2B`, rear `0x2C`, front `0x2D` |
 | Gyro (BMI160) | I²C address `0x69` |
 
 ## Camera messages
 
-The camera sends one line per frame that starts with `$`. The driver reads 12 comma-separated values from it: color, x, bottom, correct, blueFound, blueRow, seq, width, distCm, latCm, orangeFound, orangeRow. The camera also sends two more fields (blueCenterRow and orangeCenterRow) that this driver does not read.
+The camera sends one line per picture that starts with `$` and has 14 fields (a 15th, the age of the picture in ms, is accepted for a future camera version):
+
+```
+$color,x,bottom,correct,blueFound,blueRow,seq,width,distCm,latCm,orangeFound,orangeRow,blueCenterRow,orangeCenterRow
+```
+
+The driver uses `color`, `distCm`, `latCm`, `blueFound`, `blueRow`, `orangeFound`, `orangeRow` and `seq` (to count lost messages). A broken line is ignored.
 
 ## Build and upload
 
 1. Arduino IDE, board **Arduino Nano (ATmega328P)**.
 2. Libraries: **VL53L1X** (Pololu) and **Servo**.
-3. Upload with the battery on. D0 is also the USB receive line, so if the upload fails, unplug the camera wire from D0 while uploading.
-4. Keep USB disconnected during runs. The serial output is for debugging after a run.
+3. Battery on first. Hold RESET on the camera and on the Nano during the upload, because the camera also drives D0.
+4. `LOG_STATUS 1` prints the status line every 300 ms; set it to 0 to save flash.
 
-## Debug output
+## Serial Monitor glossary (messages are in Spanish)
 
-After power-on and during a run, the sketch prints one status line every 100 ms with the state, corner count, heading error, map mode, distances (left, right, front, rear), the pillar seen, and the line flags. The parking stage prints its own status line. These are for debugging only; no input is read from the computer.
+| Printed | Meaning |
+|---|---|
+| `PARQUEO`, `ESPERA`, `GIRO1`, `RECTO`, `CONTRA`, `PAUSA`, `RETRO` | Parking exit and its stages: wait, first turn, straight, counter-steer, pause, reverse |
+| `PILAR ROJO` / `VERDE`, `PILAR LIBRE` | Red / green pillar put on the map; pillar passed |
+| `VENTANA DE PILARES CERRADA`, `VENTANA DE LINEAS CERRADA` | End of the window of the straight |
+| `ATASCO` | Stall: backing up |
+| `ESQUINA FINAL -> STOP` | Line of corner 13: end of the round |
+| `mapa`, `pilar`, `cam edad`, `perdidos` | Car position on the map, stored pillar, picture age, lost messages |

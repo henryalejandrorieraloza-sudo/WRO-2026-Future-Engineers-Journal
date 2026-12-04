@@ -35,6 +35,7 @@ This journal records, in chronological order, everything I worked on: what I bui
 19. [Phases 14–18 — 22–23 November (sections 19–23)](#22-phase-17--23-november-evening-final-code-link-and-status)
 20. [Phase 19 — 24 November: documentation checked against the code and the rubric](#24-phase-19--24-november-documentation-checked-against-the-code-and-the-rubric)
 21. [Archive of earlier Open Challenge designs (moved from the README)](#25-archive-of-earlier-open-challenge-designs)
+22. [Phase 20 — 25 November to 4 December: Obstacle Challenge version 2 and camera v4.19](#27-phase-20--25-november-to-4-december-obstacle-challenge-version-2-and-camera-v419)
 
 ---
 
@@ -2132,3 +2133,40 @@ START
 - Round results of the three runs logged in `docs/TESTS.md` (47 of 62 points each) are the team's records; the journal keeps its earlier entries unchanged.
 - `PARK_REVERSE_TICKS` = 1200 is confirmed by the team on the car. The 597 ticks from five wheel turns are a calculation only.
 - `open_challenge` no longer reads `g` or `s` over USB during a run (rules 11.6–11.7); START is the only start.
+
+## 27. Phase 20 — 25 November to 4 December: Obstacle Challenge version 2 and camera v4.19
+
+*(Written on 4 December from the two new sketches and their comments. Sections 25 and 26 stay where they were so that their links do not change.)*
+
+### 27.1 Why a new camera version
+
+The venue lights of 25 and 30 November were warm and yellow. Under them the white floor became (192, 184, 96) in the camera, v3.2 painted the whole floor orange (44,500 false orange pixels) and lost the blue line; the red pillar looked brown-orange (H 12–36), right on the red / orange border, and the green pillar of the new test set was a dark olive green (V 48–83), darker than our old minimum of 60. We took pictures of the track in every light we could (the "base de datos de cancha para wro" set, 473 usable pictures) and changed the camera one step at a time, checking each step on all of them:
+
+| Version | Change | Why |
+|---|---|---|
+| v4.10 | The blue line is judged on a picture corrected with the white floor of the same frame | The thresholds kept working when the light changed |
+| v4.11 | Red pillar: floor-corrected picture, strong seeds + weak grow, holes closed | The brown-orange pillar had holes and failed the 75 % shape test |
+| v4.12 | Green pillar: the same recipe, plus the dark olive green | Only a lit strip of the dark green pillar was seen |
+| v4.13 | Orange line: own floor gains from greenish samples, patches in a band merged | The far brown strip of the line was lost |
+| v4.14 | `X_CENTER_OFFSET` −3 | A centred pillar was reported 3 cm to the side |
+| v4.15 | Blue line: no "dark blue" rule, hue from 160, must cover 65 % of its columns | 90 % of the false blue was the black bumper |
+| v4.17 | Separate floor gains for lines (warm light), blue in shadow and under glare, cleaning of red / green specks | Pictures with any confusion 282 → 72; blue line found 84 → 96 of 100, orange 56 → 82 of 82 |
+| v4.18 | A measured range that is never red | A false red patch of 21,815 px |
+| v4.19 | Camera clock 10 → 20 MHz | More frames per second |
+
+### 27.2 Why a new driving program
+
+Version 1 (24 Nov) did three clean logged runs (47 points each). The new sketch `obstacle_challenge` version 2 changes three main things (described from the code and its comments):
+
+1. **Pillars and lines on each straight.** Version 2 splits each straight into a **window** (first 120 cm, 75 cm on the first straight) where only pillars count, and the rest, where only the corner line counts. Any line colour is a corner now, and the direction of the round is chosen in the parking lot by the side ToF.
+2. **Where the pillar is placed from.** The camera message is about one picture old, so by the time it arrives the car has moved (sketch comment). Version 2 keeps the last 16 positions of the car and places each pillar from where the car was when the picture was taken.
+3. **Safety limits.** Version 1 stopped at every safety limit. Version 2 has no safety stops: each limit ends its own step, and a stall makes the car back up 50 cm and try again.
+
+Other changes: straights at PWM 45 instead of 70; the turn starts at 15 cm from the front wall instead of 40 cm, with the car parallel by gyro and the front ToF in Short mode with a narrow cone; the back-up ends at 45 cm from the rear wall instead of 20 cm; the parking exit reverses until the rear ToF reads 60 cm instead of a fixed 1200 ticks; the round ends at the line of corner 13. The full comparison is in the [version 2 README](../src/obstacle-challenge/obstacle_challenge/README.md#what-changed-from-version-1).
+
+### 27.3 Status
+
+- Version 2 with camera v4.19 is shown in the [Obstacle video of 4 December](https://www.youtube.com/watch?v=YM4R5eFRwZs). Its runs are not logged in `docs/TESTS.md` yet.
+- The comments of the new driving sketch were translated into English for the repository; the code was not changed (checked line by line with the comments removed). The Serial Monitor messages are still in Spanish; the [README glossary](../src/obstacle-challenge/obstacle_challenge/README.md#serial-monitor-glossary-messages-are-in-spanish) translates them.
+- Version 2 uses `TICKS_PER_CM` = 21.5, while `open_challenge` uses the 9.27 measured on 21 November.
+- The previous versions are kept in `src/` as `obstacle_challenge_v1` and `obstacle_camera_v3_2`.

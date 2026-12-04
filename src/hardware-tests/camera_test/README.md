@@ -14,7 +14,7 @@ Hardware test for the **ESP32-S3-CAM** on its own. The code is the v3.1 vision p
 
 ## Differences from the obstacle sketch
 
-| Item | `camera_test` | `obstacle_camera_v3_2` (competition) |
+| Item | `camera_test` | `obstacle_camera_v3_2` (previous competition camera; the current one is `obstacle_camera_v4_19`) |
 |---|---|---|
 | Resolution | 320 × 240 | 160 × 120 |
 | `STREAM_TO_PC` | `true` (viewer on) | `false` (status lines on the Serial Monitor) |

@@ -57,8 +57,8 @@ def build(photo=None):
     for n in ("front", "rear", "left", "right"):
         x, y, d = SENSORS[n]
         start = X1 - x if n == "front" else 0
-        wedge(ax, x, y, d, 13.5, R_TOF + start, TOF_FAR, 0.45, ls="--", r0=start or None)
-        wedge(ax, x, y, d, 13.5, R_REL + start, TOF, 0.55, r0=start or None)
+        wedge(ax, x, y, d, (5 if n == "front" else 13.5), R_TOF + start, TOF_FAR, 0.45, ls="--", r0=start or None)
+        wedge(ax, x, y, d, (5 if n == "front" else 13.5), R_REL + start, TOF, 0.55, r0=start or None)
 
     # photo box
     if photo is not None:
@@ -87,16 +87,16 @@ def build(photo=None):
         dot(ax, x, y, str(n), col)
 
     # labels on the fields
-    tag(ax, 690, 440, "1  FRONT ToF  (0x2D)\nObstacle: after a corner line, drive on\n"
-        "until it reads 40 cm -> reverse 90° turn\n(off in the Open Challenge)", TOF)
-    tag(ax, -660, 330, "2  REAR ToF  (0x2C)\nObstacle: back up after the reverse turn\n"
-        "until it reads 20 cm (30 cm by encoder\nif no data)  ·  off in the Open", TOF)
+    tag(ax, 660, 420, "1  FRONT ToF  (0x2D)\nShort mode, narrow ROI 6 x 6\nObstacle: after a corner line, drive on parallel\n"
+        "until it reads 15 cm -> reverse 90° turn\n(off in the Open Challenge)", TOF)
+    tag(ax, -640, 200, "2  REAR ToF  (0x2C)\nObstacle: back up after the reverse turn\n"
+        "until it reads 45 cm (30 cm by encoder\nif no data); parking exit: 60 cm  ·  off in the Open", TOF)
     tag(ax, -140, 545, "3  LEFT ToF  (0x2A)   ·   4  RIGHT ToF  (0x2B)\n"
         "straight (0°), ~5 cm high, reliable ≤ 45 cm on the black wall\n"
         "Open: lane 10 cm from the inner wall  ·  corner = inner reading jumps > 25 cm or > 120 cm\n"
-        "Obstacle: centring between the walls  ·  any wall < 7 cm -> steer fully away", TOF)
+        "Obstacle: parking exit picks the direction  ·  centring between the walls  ·  wall < 20 cm -> steer fully away", TOF)
     tag(ax, -140, -550, "Same sensor and settings as 3 (mirrored)\n"
-        "the inner side is set by the first corner", TOF)
+        "Open: the inner side is set by the first corner  ·  Obstacle: by the parking exit", TOF)
     tag(ax, 655, -470, "5  CAMERA  (ESP32-S3-CAM, OV2640)\n160° wide-angle lens  ·  11.7 cm ahead of the rear axle\n"
         "dark green: floor lines 16-23 cm ahead\nlight green: pillars 5-40 cm ahead\n"
         "Obstacle only  ·  UART -> Nano", CAM)
@@ -104,18 +104,18 @@ def build(photo=None):
     ax.set_xlim(-860, 860); ax.set_ylim(-600, 600); ax.set_aspect("equal"); ax.axis("off")
 
     fig.text(0.98, 0.008, "Cone lengths not to scale; the distances written are the real values "
-             "(README §6.3, open_challenge.ino, obstacle_challenge.ino). ToF cone 27° wide (16 SPAD columns).",
+             "(README §6.3, open_challenge.ino, obstacle_challenge.ino). ToF cone 27° wide (16 SPAD columns); front ≈ 10° (ROI 6 x 6).",
              fontsize=8, ha="right", color="#555555")
     return fig
 
 
 ROWS = [["#", "Sensor", "Settings", "Open Challenge", "Obstacle Challenge"],
-        ["1", "Front ToF VL53L1X (0x2D)", "Long, 50 ms, ROI 16x8", "off (XSHUT LOW)", "turn point: 40 cm to the front wall"],
-        ["2", "Rear ToF VL53L1X (0x2C)", "Long, 50 ms, ROI 16x8", "off (XSHUT LOW)", "end of back-up: 20 cm to the wall"],
-        ["3-4", "Side ToF VL53L1X (0x2A / 0x2B)", "Long, 50 ms, ROI 16x8, 0°, ~5 cm high", "lane (10 cm) + corner jump", "centring + 7 cm safety"],
-        ["5", "Camera OV2640 (ESP32-S3-CAM)", "160° FOV, 160x120 (QQVGA), floor band only", "not used", "pillars, lines, direction"],
-        ["-", "BMI160 gyro (flat on PCB)", "300-sample offset, scale 1.007", "heading + 90° turns", "heading + reverse turns"],
-        ["-", "N20 Hall encoder", "9.27 ticks/cm (motor running)", "stop position, stall check", "odometry map, stall check"]]
+        ["1", "Front ToF VL53L1X (0x2D)", "Short, 33 ms, ROI 6x6, median of 3", "off (XSHUT LOW)", "turn point: 15 cm to the front wall, car parallel"],
+        ["2", "Rear ToF VL53L1X (0x2C)", "Long, 50 ms, ROI 16x8", "off (XSHUT LOW)", "end of back-up: 45 cm; parking exit: 60 cm"],
+        ["3-4", "Side ToF VL53L1X (0x2A / 0x2B)", "Long, 50 ms, ROI 16x8, 0°, ~5 cm high", "lane (10 cm) + corner jump", "direction in the lot; centring + 20 cm safety"],
+        ["5", "Camera OV2640 (ESP32-S3-CAM)", "160° FOV, 160x120 (QQVGA), floor band only", "not used", "pillars and corner lines"],
+        ["-", "BMI160 gyro (flat on PCB)", "300-sample offset, scale 1.007", "heading + 90° turns", "heading, parallel check, reverse turns"],
+        ["-", "N20 Hall encoder", "9.27 ticks/cm (Open); 21.5 (Obstacle v2)", "stop position, stall check", "odometry map, window, stall recovery"]]
 
 
 def build_table():

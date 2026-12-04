@@ -194,9 +194,9 @@ The nominal 11.4 V in the budget is the pack's average. A freshly charged GNB 3S
 
 | Sensor | Placement | Reasoning (field geometry) |
 |---|---|---|
-| TOF FRONT (0x2D) | Front centre, facing forward | Obstacle: after a corner line the car drives on until the front wall is 40 cm away, then starts the reverse turn (a line is seen only within ~16–23 cm, which is not a distance to the wall). Open: held in reset (XSHUT LOW) |
+| TOF FRONT (0x2D) | Front centre, facing forward | Obstacle: after a corner line the car drives on, parallel by gyro, until the front wall is 15 cm away (Short mode, narrow ROI 6 × 6), then starts the reverse turn (a line is seen only within ~16–23 cm, which is not a distance to the wall). Open: held in reset (XSHUT LOW) |
 | TOF LEFT / RIGHT (0x2A / 0x2B) | Sides, **straight (0°), facing the wall**, centre ~5 cm from the floor | Open: keep 100 mm from the inner wall; a corner is a reading 250 mm above the wall's learned distance or above 1200 mm. Obstacle: centring between the walls. On the black wall an angled (30°) beam returns almost no light: 30 cm read as ~198 cm; straight it reads 32.0 cm (journal Phase 10). 5 cm is half of the 10 cm wall, so the ROI 16 × 8 cone stays on the wall and off the floor |
-| TOF BACK (0x2C) | Rear centre, facing back | Obstacle: ends the back-up after each reverse turn at 20 cm from the rear wall, so every straight starts from the same place. Open: held in reset (XSHUT LOW) |
+| TOF BACK (0x2C) | Rear centre, facing back | Obstacle: ends the back-up after each reverse turn at 45 cm from the rear wall, so every straight starts from the same place, and the parking-exit back-up at 60 cm. Open: held in reset (XSHUT LOW) |
 | BMI160 | Flat on the PCB, near the car's centre | Only yaw is used; mounting it flat makes the Z axis the turning axis |
 | Camera | Front, facing forward and slightly down, 160° wide-angle lens | Sees the pillars of the next section; only a horizontal band of the image is searched so objects outside the field are ignored (journal §6) |
 

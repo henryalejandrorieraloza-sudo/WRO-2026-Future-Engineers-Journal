@@ -30,7 +30,9 @@ How the points are counted:
 
 **Runs of 24 Nov 2026 (team report).** Six Open Challenge runs, three counter-clockwise (ccw) and three clockwise (cw), each from a different starting section (central, farthest from and closest to the inner wall). All six: success yes, final stop good. Round times: ccw 24.21, 24.36, 24.41 s; cw 24.79, 24.97, 25.19 s (range 24.21–25.19 s; the times rise from run to run, and the cw runs are on average about 0.65 s slower than the ccw runs). **Confirmed by the team afterwards:** no repair and no outer-wall touch in any run, three laps completed in all six, and the final stop inside the required section each time, so each round is entered as 24 + 3 + 3 = **30 points**. The runs used `STOP_OFFSET_CM = 10`, the value now in `open_challenge.ino`. **Battery:** the first run started with a fully charged pack, and the team did not measure the voltage before each run; a fully charged pack measured 13.05 V on 24 Nov (schemes §4.4), but the voltage of these runs is **not measured**. The slow rise in time from run 1 to run 6 (24.21 to 25.19 s) could go with the pack discharging, but it cannot be confirmed without measurements. **Not recorded:** the commit. The team confirmed that each time is the **full round of three laps**, so it is entered in the "Round time (s)" column.
 
-## Obstacle Challenge: 3 runs logged (rule 10.2, maximum 62 points; driving program `obstacle_challenge`, with the parking exit as its first stage)
+## Obstacle Challenge: 3 runs logged (rule 10.2, maximum 62 points; driving program `obstacle_challenge` version 1, now `obstacle_challenge_v1`, with the parking exit as its first stage)
+
+These three runs were made with version 1 (`obstacle_challenge_v1` + `obstacle_camera_v3_2`). Version 2 (`obstacle_challenge` + `obstacle_camera_v4_19`, 4 Dec 2026) is shown in the [Obstacle video of 4 Dec](https://www.youtube.com/watch?v=YM4R5eFRwZs); its runs are added below when they are logged.
 
 Procedure: place the car at the start of the Obstacle track with the pillars set (Scenario Roulette), press START, and record each run. One row per attempt, with the points of each criterion of rule 10.2. The `>>> FINAL` line of the Serial Monitor gives the stop position; copy it to Notes. The driver leaves the parking space itself (parking exit is its first stage). The stop inside the parking lot (1.8.2 / 1.8.3) is not implemented yet, so those columns stay at 0.
 
@@ -61,7 +63,7 @@ Procedure: see `schemes/datasheets/N20_12V_1000RPM_specs.md`, "Measurements to t
 
 | Test | Method | Value | Notes |
 | --- | --- | --- | --- |
-| Encoder ticks per cm, motor running | 190 ticks over 20.5 cm of real travel | 9.27 ticks/cm | `TICKS_PER_CM` in `open_challenge.ino` and `obstacle_challenge.ino` (also in the earlier `straight_pillars.ino`, git history). Earlier values (15.1 and 12.67 pushed by hand, 16.1 with the previous motor) are superseded |
+| Encoder ticks per cm, motor running | 190 ticks over 20.5 cm of real travel | 9.27 ticks/cm | `TICKS_PER_CM` in `open_challenge.ino` and `obstacle_challenge_v1.ino` (also in the earlier `straight_pillars.ino`, git history); `obstacle_challenge.ino` version 2 uses 21.5. Earlier values (15.1 and 12.67 pushed by hand, 16.1 with the previous motor) are superseded |
 | Motor output-shaft turns against wheel turns | counted by hand, 24 Nov 2026 | 1 : 1 | Motor gear and differential gear have 20 teeth each; one turn of one gives one turn of the other. The differential adds no reduction. Does not measure the gearbox inside the N20 |
 | Gear ratio inside the N20 (motor shaft against output shaft) | counted by hand by the team's mechanic, reported 24 Nov 2026 | **17 : 1** | Measured. Matches the encoder: 119.4 ticks per wheel turn (calculated: π × 41 mm × 9.27 ticks/cm) ÷ 7 pulses per motor turn ≈ 17. The 1000 rpm rating is already the output speed after this gearbox |
 | Winding resistance (rotor still, motor disconnected) | Multimeter on the Ω scale, probes on the motor terminals, room temperature, 24 Nov | 11.7 Ω | Measured. Full procedure: `schemes/datasheets/N20_stall_current_measurement.md` |
@@ -69,7 +71,7 @@ Procedure: see `schemes/datasheets/N20_12V_1000RPM_specs.md`, "Measurements to t
 | Speed over 1 m at `RUN_PWM 150` | stopwatch over a taped 1 m, on the floor, 4 Dec | **0.96 m/s** (≈ 1.04 s) | Measured by the team. Calculated no-load upper bound: 1000 rpm × 12.9 cm × 150/255 ≈ 1.26 m/s; the car reaches ≈ 76 % of it under load. **Correction (24 Nov):** the earlier 12.6 cm/s divided by the gearbox ratio twice (README §5.2) |
 | Speed over 1 m at `RUN_PWM 255` | calculated upper bound, no load: 1000 rpm × 12.9 cm ≈ 2.15 m/s | — | Not timed: no program drives at PWM 255 (Open 150, Obstacle 70) |
 | Torque check (ramp or spring scale) | datasheet, same family (not measured). That table assumes 1 : 30, which does not match our 17 : 1 | 0.43 kg·cm stall (≈ 42 mN·m) | Not valid for our motor until re-checked with 17 : 1. Ramp or spring scale still to do |
-| Reverse ticks to leave the parking space | confirmed by the team on the car, 24 Nov 2026 | 1200 ticks | `PARK_REVERSE_TICKS` in `obstacle_challenge.ino` = 1200. The 597 ticks calculated from five wheel turns (5 × π × 4.1 cm × 9.27 ticks/cm) is not used |
+| Reverse ticks to leave the parking space | confirmed by the team on the car, 24 Nov 2026 | 1200 ticks | `PARK_REVERSE_TICKS` = 1200 in `obstacle_challenge_v1.ino`; version 2 reverses until the rear ToF reads 60 cm and uses 1200 ticks only without a rear ToF. The 597 ticks calculated from five wheel turns (5 × π × 4.1 cm × 9.27 ticks/cm) is not used |
 
 ## Steering: centre, limits and symmetry
 
@@ -115,7 +117,7 @@ Sketch: [`servo_noise_test`](../src/hardware-tests/servo_noise_test) (journal §
 | Wheelbase (front to rear axle) | ruler | 9 cm | Confirmed on 23 Nov 2026 (first measured 19 Nov for the earlier `straight_pillars.ino`) |
 | Car width, including the wheels | ruler | 9 cm | Confirmed on 23 Nov 2026 and again on 24 Nov 2026. Used everywhere: half width 4.5 cm in `SAFE_LAT_CM` and `TARGET_CM` (4.5 + 10 + 2.5 = 17 cm) |
 | Full length, with front protrusion (total length of the car) | ruler | 17.5 cm | ≈ 13.5 cm without the protrusion (120 mm base plus the camera overhang) plus about 4 cm of protrusion. This 17.5 cm is the length declared for the parking-lot rule (lot = 1.5 × 17.5 ≈ 26.25 cm) |
-| Rear (encoder) axle to camera lens | ruler | 11.7 cm | `CAM_FWD_CM` in `obstacle_challenge.ino` |
+| Rear (encoder) axle to camera lens | ruler | 11.7 cm | `CAM_FWD_CM` in `obstacle_challenge_v1.ino` |
 | Car body width, without the wheels | ruler | 7 cm | Measured on 24 Nov 2026 (the 9 cm above is this 7 cm plus the wheels) |
 | Mass, ready to run, with battery | kitchen scale, ±1 g | 248 g | Weighed with the battery. Note what is mounted |
 | Turning sweep at full lock, left (from the lens) | tape measure, 6 runs | 12 cm forward, 40 cm sideways | Includes about 2.4 cm of braking. Source: notes of 28 Oct |
@@ -137,6 +139,6 @@ Sketch: [`servo_noise_test`](../src/hardware-tests/servo_noise_test) (journal §
 | --- | --- | --- | --- | --- |
 | Frames per second, colour detection | 160 × 120 (`obstacle_camera_v3_2`) | room | **7 fps** | Measured by the team, 4 Dec, Serial only (no streaming to the PC). Lower than expected: the earlier v3.1 pipeline gave ~12.5 fps at 320 × 240 (journal §13.6) |
 | Pillar detected at 20, 40, 60 cm | not recorded | not recorded | Detected up to about 50 cm (centred pillar); 60 cm not tested | Source: notes of 27 Oct. Red and green, each side, not recorded separately |
-| Pillar width in pixels at 20, 40, 60 cm | 160 × 120 | — | 12.5 px / 6.25 px / 4.2 px | Calculated, not measured: 50 px focal length × 5 cm pillar ÷ distance. `MAX_AHEAD_CM` = 40 in `obstacle_camera_v3_2` |
+| Pillar width in pixels at 20, 40, 60 cm | 160 × 120 | — | 12.5 px / 6.25 px / 4.2 px | Calculated, not measured: 50 px focal length × 5 cm pillar ÷ distance. `MAX_AHEAD_CM` = 40 in `obstacle_camera_v3_2` and `obstacle_camera_v4_19` |
 | Floor line detected at 9, 16 cm | not recorded | not recorded | Orange from 16 cm; blue from 9 cm | Source: camera v3.1 test, journal Phase 11. No false line on the empty floor or the black wall |
-| Focal length at 160 × 120, `FOCAL_PX` | 160 × 120 | — | 50 | Value in `obstacle_camera_v3_2.ino`: half of the 100 px measured at 320 × 240 in `camera_test.ino`. Reported correct by the team on 23 Nov 2026; confirmed with the camera viewer at 160 × 120 (24 Nov 2026) |
+| Focal length at 160 × 120, `FOCAL_PX` | 160 × 120 | — | 50 | Value in `obstacle_camera_v3_2.ino`: half of the 100 px measured at 320 × 240 in `camera_test.ino`. Reported correct by the team on 23 Nov 2026; confirmed with the camera viewer at 160 × 120 (24 Nov 2026). `obstacle_camera_v4_19` uses 53.5 px for red and 47.5 px for green, re-calibrated on 30 Nov (a red pillar 23.5 cm away was 12 px wide) |

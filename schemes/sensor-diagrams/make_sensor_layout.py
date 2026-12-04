@@ -147,35 +147,35 @@ cone(ax, clip, cx, cy, d, 80, 400, CAM, 0.20, r0=50)
 cone(ax, clip, cx, cy, d, 80, 230, CAM, 0.45, r0=160)
 draw_car(ax, *p1, label="1")
 ax.add_patch(Rectangle((-555, -475), 50, 50, fc="#e03131", ec="black", lw=0.6, zorder=6))
-ax.plot([-1050, -620, -530, -440, -300], [-500, -500, -620, -620, -520], ls=":", color=CAR, lw=1.2,
+ax.plot([-1050, -620, -530, -440, -300], [-500, -500, -585, -585, -520], ls=":", color=CAR, lw=1.2,
         zorder=5)
-dim(ax, (-530, -450), (-530, -620), "170 mm\nTARGET_CM", off=(85, 0), fs=FS - 0.5)
+dim(ax, (-530, -450), (-530, -585), "135 mm\nPIL_TARGET_CM", off=(85, 0), fs=FS - 0.5)
 note(ax, -1230, -870, "Camera, 11.7 cm ahead of the rear axle (CAM_FWD_CM):\n"
      "light green = pillar search 5-40 cm ahead (rows 58-119)\n"
      "dark green = floor-line band 16-23 cm ahead (rows 70-119)\n"
-     "160° wide-angle lens. Each pillar is passed at 17 cm (centre to centre).", col=CAM)
+     "160° wide-angle lens. Each pillar is passed at 13.5 cm (centre to centre).", col=CAM)
 
-# P2: front ToF stops the approach at 40 cm
-p2 = (1000 - 400 - BASE_FRONT, -500, 0)
+# P2: front ToF stops the approach at 15 cm (car parallel by gyro)
+p2 = (1000 - 150 - BASE_FRONT, -500, 0)
 px, py, d = sensor("front", *p2)
 cone(ax, clip, px, py, d, HALF_FOV, 2000, TOF_FAR, 0.35, ls="--")
 cone(ax, clip, px, py, d, HALF_FOV, RELIABLE, TOF, 0.45)
 draw_car(ax, *p2, label="2")
-dim(ax, (px, py - 95), (1000, py - 95), "400 mm\nFRONT_TURN_CM", off=(0, -60), fs=FS - 0.5)
+dim(ax, (px, py - 95), (1000, py - 95), "150 mm\nFRONT_TURN_CM", off=(0, -75), fs=FS - 0.5)
 
-# P3: after the reverse turn, rear ToF ends the back-up at 20 cm
-p3 = (430, -1000 + 200 - REAR, 90)
+# P3: after the reverse turn, rear ToF ends the back-up at 45 cm
+p3 = (430, -1000 + 450 - REAR, 90)
 px, py, d = sensor("rear", *p3)
 cone(ax, clip, px, py, d, HALF_FOV, 2000, TOF_FAR, 0.35, ls="--")
 cone(ax, clip, px, py, d, HALF_FOV, RELIABLE, TOF, 0.45)
 draw_car(ax, *p3, label="3")
-dim(ax, (px + 90, py), (px + 90, -1000), "200 mm\nREAR_STOP_CM", off=(105, 0), fs=FS - 0.5)
-arrow(ax, (470, -470), (470, -600), col="black", rad=0.6)
-ax.text(760, -330, "reverse 90° turn\n(gyro, PWM 70)", fontsize=FS, ha="center", zorder=10)
-arrow(ax, (430, -590), (430, -60), col=CAR)
-ax.text(470, -250, "next straight", fontsize=FS, color=CAR, rotation=90, va="center", zorder=10)
-note(ax, -100, 620, "1 line seen -> 2 drive on until the front ToF\nreads 40 cm -> reverse turn -> "
-     "3 back up until\nthe rear ToF reads 20 cm -> next straight", col=TOF)
+dim(ax, (px + 90, py), (px + 90, -1000), "450 mm\nREAR_STOP_CM", off=(105, 0), fs=FS - 0.5)
+arrow(ax, (735, -470), (485, -430), col="black", rad=0.5)
+ax.text(700, -330, "reverse 90° turn\n(gyro, PWM 70)", fontsize=FS, ha="center", zorder=10)
+arrow(ax, (430, -340), (430, -60), col=CAR)
+ax.text(470, -200, "next straight", fontsize=FS, color=CAR, rotation=90, va="center", zorder=10)
+note(ax, -100, 620, "1 line seen after the window -> 2 parallel by gyro,\nfront ToF reads 15 cm -> reverse turn -> "
+     "3 back up until\nthe rear ToF reads 45 cm -> next straight", col=TOF)
 ax.set_xlim(-1280, 1040); ax.set_ylim(-1130, 900)
 
 for a in fig.axes:

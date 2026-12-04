@@ -4,6 +4,13 @@ Versions of the car and of this repository. Dates are in 2026.
 
 _v1.9.18 groups the documentation work of 23 November (night, evening and day). v1.9.19 (24 November) is the documentation review before the scoring deadline; v1.9.20 (same day) makes the README easier to read._
 
+## v1.9.48 — 4 December · Obstacle Challenge version 2 and camera v4.19
+
+- **New competition programs for the Obstacle Challenge:** `src/obstacle-challenge/obstacle_challenge/obstacle_challenge.ino` is now **version 2** (parking exit that chooses the direction, a window on each straight for pillars and then lines, pillars placed from the car position at the time of the picture, parallel pre-turn and turn at 15 cm from the front wall, back-up to 45 cm, stall recovery instead of stops, stop at the 13th line), and `src/obstacle-challenge/obstacle_camera_v4_19` is the new camera (floor colour correction, two-level pillars, cleaning, focal 53.5 / 47.5, 20 MHz clock). The comments of the driving sketch were translated into English; the code is unchanged (checked line by line).
+- **Previous versions kept:** `obstacle_challenge_v1` (the 24 Nov program of runs 1–3, renamed only) and `obstacle_camera_v3_2`.
+- **Documentation:** new READMEs for both programs; README §9 rewritten (status, flow, state machine, vision, pixels to cm, map and dodging, centring, corners, parking, roadmap, limits, flowchart); every other mention of the Obstacle constants in the README, `src/README.md`, `schemes/README.md`, `docs/TESTS.md` and `docs/EVALUATION_ROUTE.md` updated; sensor diagrams and sensor table regenerated (front ToF 15 cm, rear ToF 45 cm, pillar clearance 13.5 cm); journal Phase 20 (§27).
+- **Video:** the Obstacle video is now https://www.youtube.com/watch?v=YM4R5eFRwZs (version 2); the 23 Nov video stays listed as the first one. New thumbnail card `video/thumbnails/obstacle_challenge_v2_thumbnail.jpg`.
+
 ## v1.9.47 — 4 December · Schematic from EasyEDA
 
 - `schemes/schematic.png` replaced by the team's schematic exported from EasyEDA (classic Arduino Nano). The generator script `schemes/make_schematic.py` and its output `schemes/schematic.svg` were removed; `schemes/README.md` updated. The servo block now reads MG90; the caption explains that the schematic shows the PCB only and that the 470 µF capacitor is soldered on the servo header's 5V and GND pins.
