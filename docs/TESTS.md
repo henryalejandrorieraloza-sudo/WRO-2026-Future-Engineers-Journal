@@ -135,7 +135,7 @@ Sketch: [`servo_noise_test`](../src/hardware-tests/servo_noise_test) (journal §
 
 | Test | Resolution | Lighting | Value | Notes |
 | --- | --- | --- | --- | --- |
-| Frames per second, colour detection | 160 × 120 (`obstacle_camera_v3_2`) | room | **7 fps** | Measured by the team, 4 Dec. The earlier v3.1 pipeline gave ~12.5 fps at 320 × 240 (journal §13.6) |
+| Frames per second, colour detection | 160 × 120 (`obstacle_camera_v3_2`) | room | **7 fps** | Measured by the team, 4 Dec, Serial only (no streaming to the PC). Lower than expected: the earlier v3.1 pipeline gave ~12.5 fps at 320 × 240 (journal §13.6) |
 | Pillar detected at 20, 40, 60 cm | not recorded | not recorded | Detected up to about 50 cm (centred pillar); 60 cm not tested | Source: notes of 27 Oct. Red and green, each side, not recorded separately |
 | Pillar width in pixels at 20, 40, 60 cm | 160 × 120 | — | 12.5 px / 6.25 px / 4.2 px | Calculated, not measured: 50 px focal length × 5 cm pillar ÷ distance. `MAX_AHEAD_CM` = 40 in `obstacle_camera_v3_2` |
 | Floor line detected at 9, 16 cm | not recorded | not recorded | Orange from 16 cm; blue from 9 cm | Source: camera v3.1 test, journal Phase 11. No false line on the empty floor or the black wall |

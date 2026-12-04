@@ -905,7 +905,7 @@ Every design choice in this repository answers one of these limits. The numbers 
 | Floor lines for corners in the Obstacle Challenge | Side TOF jumps | Pillars near the walls could create false jumps; the lines are fixed by the rules |
 | Pillar position in cm + odometry map of the straight (27 Oct) | "Correct third" of the image (our 7 Oct plan) | A pillar passed at a safe distance leaves the picture 15 cm before the car reaches it; with only the picture the car reacted too late (first test, 26 Oct). The map keeps the pillar while it is out of sight and says *how much* to move. Every straight-with-pillars case passed on the track |
 | Obstacle: floor line as a corner **event** + front ToF at 40 cm to start the turn | Turning when the line leaves the picture, or at a line distance in cm | The low camera sees a line only within ~16–23 cm and its message is one picture old, so the line says *a corner is coming* but not *where the wall is*. The front ToF measures the wall itself, so every turn starts at the same distance whatever the speed (journal §18.3) |
-| Camera at 160 × 120 (`obstacle_camera_v3_2`) | 320 × 240 (v3.1) | 4 × fewer pixels per picture, so more messages per second for the pillar map; the cost is coarser distances (a pillar at 20 cm is ~12 px wide instead of ~25). The 320 × 240 pipeline measured ~12.5 fps (journal §19.1) |
+| Camera at 160 × 120 (`obstacle_camera_v3_2`) | 320 × 240 (v3.1) | 4 × fewer pixels per picture, which we expected to give more messages per second for the pillar map; the cost is coarser distances (a pillar at 20 cm is ~12 px wide instead of ~25). **Measured on 4 Dec (Serial only, no streaming): 7 fps**, lower than the ~12.5 fps of the 320 × 240 pipeline (journal §19.1), so the expected gain did not appear. We still drive with it: at the Obstacle speed (PWM 70) seven pictures per second are enough, as the three logged runs show (47 points each, no pillar moved, `docs/TESTS.md`) |
 | Only the colour of the first line counts as a corner (`ONLY_LOCKED_COLOR`) | Both colours | Each corner has one blue and one orange line; locking one colour and ignoring all lines for 6 s after a corner means each corner is counted once (§9.6) |
 | Reverse 90° turn, then back up to 20 cm from the rear wall | Forward turn at the line | Every straight then starts from the same place, so the pillar map starts at (0, 0) and the next pillars are seen from the same distance; the reverse stays inside the corner section (rule 9.21, §3.1) |
 | `BLUE_MAX_SAT = 120` (October light) | Only minimum thresholds | The locked camera saw the blue line grey-teal (S 48–103), the same hue as the green pillar (S ≥ 152): a maximum saturation separated them. Since the new camera (19 Nov) blue starts at 165° and `BLUE_MAX_SAT = 200`, so the hue separates it from the green pillar |
@@ -1022,7 +1022,7 @@ Every component is tested alone before it is joined to the rest:
 
 | Metric | How we measure it |
 |---|---|
-| Vision frame rate | fps printed by the camera board: **7 fps at 160 × 120** (`obstacle_camera_v3_2`, 4 Dec); ~12.5 fps was measured at 320 × 240 with the earlier v3.1 pipeline; lower while streaming pictures to the PC |
+| Vision frame rate | fps printed by the camera board: **7 fps at 160 × 120** (`obstacle_camera_v3_2`, 4 Dec, Serial only); ~12.5 fps was measured at 320 × 240 with the earlier v3.1 pipeline; lower while streaming pictures to the PC |
 | Vision correctness | Pillar and floor-line masks drawn by the camera board on its own picture, checked by eye in the camera viewer (the earlier JavaScript comparison is in the history, §9.8) |
 | TOF quality | Reading vs tape-measure distance; valid readings out of 30; spread (p90 − p10) of repeated readings (`tof_roi_budget_test`) |
 | Turn accuracy | Heading error after each 90° turn |
@@ -1059,7 +1059,7 @@ Only measured values, each with its source. Values that are still calculated are
 | Floor line row → distance | 8 distances, 2–22 cm | `d = 276.2 / (row − 129.2) − 1.8`, error ≤ 1 cm | Journal §13.2 |
 | Floor lines, false detections (v3.1) | Empty floor in 3 places, black wall | No false line; orange seen from 16 cm, blue from 9 cm, 12.5 fps | Journal §13.6 |
 | Vision frame rate | 320 × 240, pillars + both lines | ~12.5 fps (4.5 fps with the rejected "join pieces" filter) | Journal §13.6 |
-| Vision frame rate, driving camera | 160 × 120 (`obstacle_camera_v3_2`) | 7 fps | Measured by the team, 4 Dec (`docs/TESTS.md`) |
+| Vision frame rate, driving camera | 160 × 120 (`obstacle_camera_v3_2`), Serial only, no streaming | 7 fps | Measured by the team, 4 Dec (`docs/TESTS.md`) |
 | Speed on the straights, Open | Stopwatch over 1 m at `RUN_PWM 150` | 0.96 m/s | Measured by the team, 4 Dec (§5.2) |
 | Gyro calibration quality | Every start | Offset accepted only with ≥ 250 / 300 good samples | Code (`calibrate()`) |
 | Scenario generator | 600 generated layouts checked automatically | 0 rule violations | Journal §7 |

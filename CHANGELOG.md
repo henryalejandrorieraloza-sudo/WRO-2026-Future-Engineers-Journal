@@ -7,7 +7,7 @@ _v1.9.18 groups the documentation work of 23 November (night, evening and day). 
 ## v1.9.45 — 4 December · Speed and frame rate measured
 
 - Speed over 1 m at `RUN_PWM 150`: **0.96 m/s** (stopwatch), about 76 % of the calculated no-load bound. README §5.2 and `docs/TESTS.md`; PWM 255 is not used by any program, so it is not timed.
-- Driving camera frame rate at 160 × 120: **7 fps**. README §11 and `docs/TESTS.md`.
+- Driving camera frame rate at 160 × 120: **7 fps** (Serial only, no streaming). README §11 and `docs/TESTS.md`. It is lower than the ~12.5 fps of v3.1 at 320 × 240, so the README §10.2 decision now says the expected fps gain did not appear and why the 160 × 120 version is still used (three logged runs at 47 points).
 - The gyro drift at rest is no longer listed as a planned measurement.
 
 ## v1.9.44 — 4 December · Parts list: item 51 (servo capacitor)

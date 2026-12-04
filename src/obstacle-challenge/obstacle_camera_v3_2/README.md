@@ -9,7 +9,7 @@ Sketch for the **ESP32-S3-CAM** (emakefun board, OV2640 camera) that looks at th
 | Item | v3.1 (`obstacle_camera`) | v3.2 (this sketch) |
 |---|---|---|
 | Resolution | QVGA 320 x 240 | **QQVGA 160 x 120** (about 4 times fewer pixels per picture) |
-| Reason | colour and shape checks run on every pixel | higher frame rate (fps is the main limit of the car) |
+| Reason | colour and shape checks run on every pixel | expected a higher frame rate (fps is the main limit of the car); measured on 4 Dec: 7 fps (Serial only), lower than the ~12.5 fps of v3.1 at 320 × 240. Enough for the Obstacle speed (PWM 70), as the logged runs show |
 | Pixel constants | calibrated at 320 x 240 | halved or quartered from the 320 x 240 values (each one is commented in the sketch) |
 | Colour ranges (HSV) | 19 Nov values | unchanged |
 | WiFi live view | on by default | **not in this sketch** (same vision code, no WiFi) |
