@@ -161,9 +161,11 @@ This is our **first year** in the Future Engineers category. We are students of 
 | Member | Role |
 |---|---|
 | **Eduardo Rivadeneira** | Electronics and PCB design, mechanical design, strategy integration. Robotics club since 2022 |
-| **Henry Riera Loza** | Software, sensors and computer vision, engineering journal and this repository. Robotics club since 2023 |
+| **Henry Riera Loza** | Software, sensors and computer vision. Robotics club since 2023 |
 | **Geovanny Li** | Computer vision research, software, strategy. Robotics club since 2023 |
 | **Henry Cercado** (coach) | Computer Science teacher and Computer Science engineer |
+
+The engineering journal and this repository were written by the whole team: each member documented the part of the car they worked on.
 
 ### Our names
 
