@@ -33,7 +33,7 @@ All the electronics are mounted on a **custom PCB that we designed in EasyEDA an
 | **Start button** | <img src="../other/components/start_button.jpg" width="140"> | 1 | Starts the run (rules require a single start button) | — |
 | **Power switch** | <img src="../other/components/switch.jpg" width="140"> | 1 | Main power on/off (required by the rules) | Between the battery and the PCB |
 | **Custom tyres** | <img src="../other/components/custom_tire.jpeg" width="140"> | 4 | Grip | 41 mm diameter, C25 silicone rubber cast in printed moulds ([how we make them](../models/README.md#4-custom-silicone-tyres)) |
-| **Electrolytic capacitor 470 µF / 16 V** | — | 1 | Local energy store for the steering servo, soldered on the SERVO header (+ to 5V, − to GND) | The servo's current peaks dropped the shared supply (motor cuts, Nano resets, lost gyro); with the capacitor the noise test gave 0 errors (journal §17.7) |
+| **Electrolytic capacitor 470 µF / 16 V** | <img src="../other/components/capacitor_470uF_16V.jpg" width="140"> | 1 | Local energy store for the steering servo, soldered on the SERVO header (+ to 5V, − to GND) | The servo's current peaks dropped the shared supply (motor cuts, Nano resets, lost gyro); with the capacitor the noise test gave 0 errors (journal §17.7) |
 
 The complete parts list with sources, quantities bought, what was used and costs (including the mechanical parts and fasteners) is in [`purchase_list.md`](purchase_list.md), copied from [`materials_list_rev27-09-2026.pdf`](materials_list_rev27-09-2026.pdf).
 
