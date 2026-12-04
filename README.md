@@ -6,7 +6,7 @@
 
 ## *Enner Valencia*
 
-**An autonomous car built from a custom PCB, a 3D-printed rack-and-pinion chassis, laser distance sensors, a gyroscope and our own on-board computer vision**
+**An autonomous vehicle featuring a custom-designed PCB, a 3D-printed chassis, rack-and-pinion steering, laser distance sensors, gyroscopic feedback and onboard computer vision.**
 
 *Colegio Americano de Guayaquil · Ecuador*
 
@@ -16,21 +16,27 @@
 <a href="models/README.md"><img src="https://img.shields.io/badge/3D_models_(STL)-F57C00?style=for-the-badge&logo=autodesk&logoColor=white"></a>
 
 <br><br>
+<img alt="Arduino Nano" src="https://img.shields.io/badge/Arduino-Nano-007C83"> <img alt="ESP32-S3" src="https://img.shields.io/badge/Espressif-ESP32--S3-B52632">
+<br><br>
 <img src="v-photos/left.jpg" alt="Enner Valencia" width="560">
 
 </div>
 
 ---
 
-This repository documents the car that Team X67 built for the **World Robot Olympiad 2026, Future Engineers** category. The car must drive three laps of a track whose inner walls move every round (**Open Challenge**). In the **Obstacle Challenge** it must also pass red pillars on their right and green pillars on their left, and finish by parallel parking.
+This repository documents how Team X67 designed, built and tested Enner Valencia for the 2026 World Robot Olympiad Future Engineers category.
 
-Here you will find the full engineering process (what we tried, what failed, the data, and why we changed it), the electrical design with its PCB and power budget, all the source code, and instructions to build, compile and upload everything. All documentation and code are in English.
+The vehicle must drive three laps of a track whose inner walls move every round (**Open Challenge**). In the **Obstacle Challenge** it must also pass red pillars on their right and green pillars on their left, and finish by parallel parking.
+
+We explain why we chose each design, what failed during testing and how we revised the vehicle. The repository includes PCB schematics, a power budget, source code and build instructions.
+
+All documentation and code are in English.
 
 | | |
 |---|---|
 | **Size / mass** | 17.5 × 9 × 6 cm · 248 g (limits: 30 × 20 × 30 cm, 1.5 kg) |
 | **Main controller** | Arduino Nano (ATmega328P) |
-| **Vision** | ESP32-S3-CAM (OV2640) running our own colour-detection pipeline, 160 × 120 pixels (`obstacle_camera_v3_2`), one text message per picture to the Nano over a wired UART |
+| **Vision** | ESP32-S3-CAM (OV2640) running our own colour-detection pipeline, 160 × 120 pixels (`obstacle_camera_v3_2`), one text message per frame to the Nano over a wired UART |
 | **Sensors** | 4 × TOF400C laser distance sensors (VL53L1X), BMI160 gyroscope, motor encoder |
 | **Drive / steering** | One N20 12 V 1000 rpm motor with encoder → 1 : 1 rear differential · parallel **rack-and-pinion** steering (module 1 mm) with an MG90 servo |
 | **Chassis** | 3D-printed PLA base (v4, all joints screwed) carrying a custom PCB (EasyEDA → JLCPCB) · cast silicone tyres · wheelbase 9 cm, ±40° steering, 10.7 cm turning radius |
@@ -39,7 +45,11 @@ Here you will find the full engineering process (what we tried, what failed, the
 
 ---
 
-## Start here
+<a id="start-here"></a>
+
+## Quick Start
+
+[Build and upload](#12-how-to-build-compile-and-upload) · [Test log](docs/TESTS.md) · [Challenge videos](video/video.md) · [Release history](CHANGELOG.md)
 
 Short on time? These five links show the car working, what we measured, how to rebuild it and why it is built this way.
 
@@ -48,16 +58,18 @@ Short on time? These five links show the car working, what we measured, how to r
 | 1 | [Open Challenge video](https://www.youtube.com/watch?v=4p94mWkXhsk) | 3 laps with `open_challenge`, stop in the starting section (34 s) |
 | 2 | [Obstacle Challenge video](https://www.youtube.com/watch?v=ccAdp2c7_7Y) | 3 laps obeying red and green pillars with `obstacle_challenge` (2:14) |
 | 3 | [§11.2 Validation results](#112-validation-results-measured) | Only measured values, each with its source |
-| 4 | [§12 How to build, compile and upload](#12-how-to-build-compile-and-upload) | Parts, printing, wiring, board settings and upload steps |
+| 4 | [§12 Build, Compilation and Upload Instructions](#12-how-to-build-compile-and-upload) | Parts, printing, wiring, board settings and upload steps |
 | 5 | [§10 Constraints, trade-offs and risks](#10-systems-thinking-constraints-trade-offs-and-risks) | Why we chose X instead of Y, with the data behind each choice |
 
 Older designs that are no longer in the code are kept in the [engineering journal](docs/ENGINEERING_JOURNAL.md), not in this README. The sections below describe the car and the code as they are now; the few short notes about earlier versions are marked as history.
 
 ---
 
-## Contents
+<a id="contents"></a>
 
-0. [How this repository answers the documentation rubric](#how-this-repository-answers-the-documentation-rubric)
+## Table of Contents
+
+0. [Documentation Rubric](#how-this-repository-answers-the-documentation-rubric)
 1. [Repository structure](#1-repository-structure)
 2. [The team](#2-the-team)
 3. [The challenge](#3-the-challenge)
@@ -67,16 +79,18 @@ Older designs that are no longer in the code are kept in the [engineering journa
 7. [Software architecture](#7-software-architecture)
 8. [Open Challenge strategy](#8-open-challenge-strategy)
 9. [Obstacle Challenge strategy](#9-obstacle-challenge-strategy)
-10. [Systems thinking: constraints, trade-offs and risks](#10-systems-thinking-constraints-trade-offs-and-risks)
+10. [Engineering Constraints, Trade-offs and Risks](#10-systems-thinking-constraints-trade-offs-and-risks)
 11. [Testing workflow and metrics](#11-testing-workflow-and-metrics)
-12. [How to build, compile and upload](#12-how-to-build-compile-and-upload)
+12. [Build, Compilation and Upload Instructions](#12-how-to-build-compile-and-upload)
 13. [Current status and next steps](#13-current-status-and-next-steps)
 14. [Versions and release notes](#14-versions-and-release-notes)
 15. [Use of AI tools](#15-use-of-ai-tools)
 
 ---
 
-## How this repository answers the documentation rubric
+<a id="how-this-repository-answers-the-documentation-rubric"></a>
+
+## Documentation Rubric
 
 For the evaluators: where to find each criterion of the *Future Engineers 2026 Documentation Rubric*. Step-by-step reading route with the commands to check the history: [docs/EVALUATION_ROUTE.md](docs/EVALUATION_ROUTE.md).
 
@@ -234,7 +248,7 @@ All 28 STL files (26 printed parts and 2 tyre moulds), the full STEP assembly, t
 - **Why so small:** the narrowest corridor is 60 cm. A short, narrow car has more free space on each side to correct its path and to pass pillars, and a short wheelbase turns in a smaller radius.
 - **Stability:** the car is only 6 cm high and the heaviest parts (battery, motor, PCB) are in its lower half, so the centre of mass is low and the car does not roll in turns. The PCB is 1.6 mm FR-4 and is screwed to the base, which makes the whole chassis stiff.
 - **Everything is screwed:** in chassis v2 some parts were held with tape, which showed the design was incomplete. In v3 every joint is a screw, so the geometry does not change after a crash or after taking the car apart.
-- **Front protrusion (parking-lot rule):** the front protrusion is a separate narrow printed plate (31 × 65 × 1 mm) that is screwed to the front of the 120 mm base and extends it forward, purely to add length. It does **not** carry or move the camera: the camera's position relative to the rear (encoder) axle, `CAM_FWD_CM = 11.7 cm` in the odometry code, is fixed by where the camera board sits and is unaffected by how far the tab sticks out. The real purpose is the Obstacle Challenge parking-lot rule (rules §5, Figure 4): the lot is 20 cm wide and 1.5 × the car's declared length long. Without the protrusion the car measures ≈ 13.5 cm (the 12 cm base plus the small overhang of the camera), giving a ≈ 20.25 cm lot; with it the car measures 17.5 cm, giving a ≈ 26.25 cm lot — about 6 extra cm of manoeuvring room inside the parking walls. That margin costs nothing in manoeuvrability, because neither the wheelbase (9 cm) nor the maximum steering angle (40°, measured with a protractor, `docs/TESTS.md`) — the two things that actually decide how tight the car can turn to park — change at all. The only trade-off is a few extra centimetres of overall length, which we accepted because the car is still well under the 30 cm limit (§5.1 above) and the tab is narrow enough not to interfere with the front TOF sensor's field of view.
+- **Front protrusion (parking-lot rule):** the front protrusion is a separate narrow printed plate (31 × 65 × 1 mm) that is screwed to the front of the 120 mm base and extends it forward, purely to add length. It does **not** carry or move the camera: the camera's position relative to the rear (encoder) axle, `CAM_FWD_CM = 11.7 cm` in the odometry code, is fixed by where the camera board sits and is unaffected by how far the tab sticks out. The real purpose is the Obstacle Challenge parking-lot rule (rules §5, Figure 4): the lot is 20 cm wide and 1.5 × the car's declared length long. Without the protrusion the car measures ≈ 13.5 cm (the 12 cm base plus the small overhang of the camera), giving a ≈ 20.25 cm lot; with it the car measures 17.5 cm, giving a ≈ 26.25 cm lot — about 6 extra cm of manoeuvring room inside the parking walls. That margin costs nothing in manoeuvrability, because neither the wheelbase (9 cm) nor the maximum steering angle (40°, measured with a protractor, `docs/TESTS.md`) — the two things that actually decide how tight the car can turn to park — change at all. The only trade-off is a few extra centimetres of overall length, which we accepted because the car is still well under the 30 cm limit (§5.1 above) and the tab is narrow enough not to interfere with the front ToF sensor's field of view.
 
 <div align="center">
   <img src="models/images/front_protrusion.png" alt="Front protrusion close-up" height="220">
@@ -286,7 +300,7 @@ Recipe: **30 g of part A + 23 drops of part B**, from the formula **B = ¾ · A*
 
 | Version | Change | Reason (data / test) |
 |---|---|---|
-| Chassis 1 → 2 | Side TOF sensors raised **1.5 cm** | The beam passed over the 10 cm wall and read the far side of the field (journal Problem 16). After the change the walls are detected reliably |
+| Chassis 1 → 2 | Side ToF sensors raised **1.5 cm** | The beam passed over the 10 cm wall and read the far side of the field (journal Problem 16). After the change the walls are detected reliably |
 | Chassis 1 → 2 | SG90 → MG90 servo | Servo moved inside its mount (journal Problem 8) |
 | v1 → v2 | Ackermann with tie rods → Ackermann driven by a steering rack | Goal: move both wheels from one part (the rack) instead of two separate tie rods. It did not remove the friction of the Ackermann arms (journal Problems 29, 33), which led to v3 |
 | v2 → v3 | Ackermann → **parallel rack and pinion** (12 teeth, module 1 mm) | The linkage was too tight; three servos were damaged (journal Problems 17, 29, 33) |
@@ -331,7 +345,7 @@ The peak column is the worst case of every load at once (motor at stall 1.03 A, 
 
 The motor uses the battery voltage directly (it is a 12 V motor); everything else uses a **switching** 5 V regulator, because a linear one would waste more power as heat than all the electronics consume. The 3 A buck has a wide margin over the ≈ 1.67 A peak of the 5 V rail (servo stall ≈ 1.27 A), so a servo stall should not reset the camera, and the 470 µF capacitor on the servo header absorbs its fast peaks (§10.3).
 
-**The TOF sensors take 5 V from the buck rail**, like the other sensors and the camera. The classic Nano works with 5 V logic, so the 5 V sensors talk to it directly. The cost: the servo's current peaks now share the rail with the sensors. The 3 A buck margin and the 470 µF servo capacitor keep that rail steady: since 17 Nov the sensors have run on it with no noise. Full budget and failure analysis: [schemes/README.md §4](schemes/README.md#4-power-system).
+**The ToF sensors take 5 V from the buck rail**, like the other sensors and the camera. The classic Nano works with 5 V logic, so the 5 V sensors talk to it directly. The cost: the servo's current peaks now share the rail with the sensors. The 3 A buck margin and the 470 µF servo capacitor keep that rail steady: since 17 Nov the sensors have run on it with no noise. Full budget and failure analysis: [schemes/README.md §4](schemes/README.md#4-power-system).
 
 **A 470 µF / 16 V electrolytic capacitor sits on the servo header** (+ to `5V`, − to `GND`, as close to the connector as possible). The servo's current peaks used to drop the shared supply and caused motor cuts, false encoder pulses, a lost gyro and Nano resets; the capacitor supplies those peaks locally. Before / after tables: journal §17.7 and [`servo_noise_test`](src/hardware-tests/servo_noise_test).
 
@@ -362,7 +376,7 @@ The PCB was designed for the Nano ESP32; after that board was damaged (journal P
 | I²C bus (4 × TOF + BMI160) | SDA / SCL | A4 / A5 |
 | TOF BACK / FRONT / RIGHT / LEFT | XSHUT | A0 / A1 / A2 / A3 |
 
-All four TOF sensors share one I²C bus with the gyroscope. At start-up every sensor is switched off with its XSHUT pin, then switched on one at a time and given its own address (driving programs: LEFT 0x2A, RIGHT 0x2B, REAR 0x2C, FRONT 0x2D; `open_challenge` only uses LEFT and RIGHT and keeps the other two in reset; the hardware test `tof_and_gyro_test` uses 0x30–0x33).
+All four ToF sensors share one I²C bus with the gyroscope. At start-up every sensor is switched off with its XSHUT pin, then switched on one at a time and given its own address (driving programs: LEFT 0x2A, RIGHT 0x2B, REAR 0x2C, FRONT 0x2D; `open_challenge` only uses LEFT and RIGHT and keeps the other two in reset; the hardware test `tof_and_gyro_test` uses 0x30–0x33).
 
 **ESP32-S3-CAM** (camera pins = ESP32S3_EYE layout): SDA 4, SCL 5, XCLK 15, VSYNC 6, HREF 7, PCLK 13, Y2–Y9 = 11, 9, 8, 10, 12, 18, 17, 16. UART to the Nano: GPIO43 (TX) → Nano D0 only. GPIO44 is not used (`NANO_RX_PIN = -1`: the camera never listens to the Nano).
 
@@ -862,7 +876,9 @@ Each safety stop above stops the motor and prints its reason on the Serial Monit
 
 ---
 
-## 10. Systems thinking: constraints, trade-offs and risks
+<a id="10-systems-thinking-constraints-trade-offs-and-risks"></a>
+
+## 10. Engineering Constraints, Trade-offs and Risks
 
 ### 10.0 Constraints we designed against
 
@@ -933,7 +949,7 @@ Every design choice in this repository answers one of these limits. The numbers 
 |---|---|
 | Previous main board (Nano ESP32; the car now uses a classic Arduino Nano, same footprint and pinout, §6.2) lost during an upload with the robot powered and USB connected; the cause is not confirmed (journal Problem 31) | Battery only reaches VIN, VM and the buck; code is uploaded with the battery **off** |
 | Fully charged battery (13.05 V) above the 12 V ratings of the motor and the Nano's VIN | Measured 24 Nov. PWM keeps the motor's average voltage at ≈ 7.7 V (Open) and ≈ 3.6 V (Obstacle); stall stop after 0.5 s; the TB6612FNG margin to its 13.5 V limit is 0.45 V; charge only as 3S HV; measure the pack before the first run ([schemes §4.4](schemes/README.md#44-fully-charged-battery-1305-v-against-the-12-v-ratings)) |
-| Servo peaks on the shared 5 V rail reach the TOF sensors | **470 µF / 16 V electrolytic capacitor on the servo header** (journal §17.7, Problem 69): before it, the servo caused motor cuts, false encoder pulses, a lost gyro and Nano resets; with it, `servo_noise_test` gave 0 errors at full steering with the motor on, twice (15 Nov). Servo stall ≈ 1.27 A (calculated from 3.3 Ω), rail peak ≈ 1.67 A of 3 A. Since 17 Nov the four TOF run on the 5 V rail with no noise in the runs |
+| Servo peaks on the shared 5 V rail reach the ToF sensors | **470 µF / 16 V electrolytic capacitor on the servo header** (journal §17.7, Problem 69): before it, the servo caused motor cuts, false encoder pulses, a lost gyro and Nano resets; with it, `servo_noise_test` gave 0 errors at full steering with the motor on, twice (15 Nov). Servo stall ≈ 1.27 A (calculated from 3.3 Ω), rail peak ≈ 1.67 A of 3 A. Since 17 Nov the four TOF run on the 5 V rail with no noise in the runs |
 | Servo held at a mechanical stop burns the bridge or winding (stall ≈ 1.27 A, ≈ 6 W of heat) | Do not hold a stop for more than a moment. The code limit on the left (5) is 5 units beyond the measured stop (10): re-check with `servo_test`; no stall timeout in the servo code yet ([schemes/datasheets/MG90_stall_current_measurement.md](schemes/datasheets/MG90_stall_current_measurement.md)) |
 | Camera 3.3 V TX into the Nano RX | No divider: 3.3 V is read as HIGH by the ATmega328P at 5 V; the link is one-way (the Nano TX is not connected to the camera; `NANO_RX_PIN = -1` in the camera sketch) |
 | Servo blocked by the steering mechanism | Rack and pinion with low friction; limits measured with 2–3° margin. A blocked servo draws ≈ 1.27 A (calculated, [schemes/datasheets/MG90_stall_current_measurement.md](schemes/datasheets/MG90_stall_current_measurement.md)) |
@@ -1010,7 +1026,7 @@ The journal shows the design as a chain of decisions, each one changing the cons
 | Sensor angle → data → strategy | A side sensor at 30° read about 198 cm for a 30 cm wall, so the decisions built on that data were wrong (journal §12.1–12.3) | Sensors are straight at about 5 cm with ROI 16 × 8. Beyond about 45 cm the black wall gives no valid reading, so the code reacts to jumps against the learned wall distance, not to absolute distance (§8.0) |
 | Mechanics → servo → code | Ackermann friction destroyed three servos (Problems 29 and 33) | Parallel rack and pinion. Every steering constant (centre 85, limits 5 and 165) depends on this mechanism, so a change to the mount means measuring the centre again (§10.3) |
 | Encoder → odometry → map | 19.6 ticks per cm made the pillar map 23 % short (Problem 54). The constant was measured again and changed twice | The code uses 9.27 ticks per cm, measured on 21 Nov with the motor running. The same odometry drives the pillar map, the lane logic of the Obstacle program and the final stop of the Open program, so one calibration error reaches all three |
-| Power → sensors and servo | The TOF sensors and the servo share the 5 V buck rail. The TOF supply was moved back to 5 V on 17 Nov (Problem 67) | A voltage drop under servo load can show up as wrong distances, not as an error. The 470 µF servo capacitor removed the noise (§10.3); the servo stall is now calculated at ≈ 1.27 A, twice the earlier 650 mA |
+| Power → sensors and servo | The ToF sensors and the servo share the 5 V buck rail. The TOF supply was moved back to 5 V on 17 Nov (Problem 67) | A voltage drop under servo load can show up as wrong distances, not as an error. The 470 µF servo capacitor removed the noise (§10.3); the servo stall is now calculated at ≈ 1.27 A, twice the earlier 650 mA |
 | Failures → schedule → what was tested | A dead N20 motor (Problem 63), a swapped TOF (Problem 64) and a damaged camera board (Problem 65) between 29 Oct and 20 Nov (journal §17) | The Open program was restarted and its three-lap run is recorded on 22 Nov. The Obstacle program was consolidated on 23 Nov; the team reports it works on the car and the video is recorded, but its lap times are not yet logged (journal §20.5) |
 | Sudden reverse → gear → speed | A sudden reverse made a drive gear skip (Problem 34) | Open drives forward only. Obstacle reverses at PWM 70 with ramping, so it is slower by design (§8.0) |
 | Wrong speed estimate → risk list → priorities | A double-counted gear ratio made the car look too slow for the 3-minute round (corrected 24 Nov, §5.2) | Checking a calculation against a run that already happened (the 8 s safety stop never fired in 12 corners) caught it; the real limit is the sensors, so the speeds stay capped in software |
@@ -1021,7 +1037,7 @@ The journal shows the design as a chain of decisions, each one changing the cons
 
 Every component is tested alone before it is joined to the rest:
 
-1. **Hardware tests** ([src/hardware-tests](src/hardware-tests)): one sketch per component (motor + encoder, steering servo, four TOF sensors + gyroscope), printing its readings to the Serial Monitor. Driving programs are then developed in [src/open-challenge](src/open-challenge) and [src/obstacle-challenge](src/obstacle-challenge).
+1. **Hardware tests** ([src/hardware-tests](src/hardware-tests)): one sketch per component (motor + encoder, steering servo, four ToF sensors + gyroscope), printing its readings to the Serial Monitor. Driving programs are then developed in [src/open-challenge](src/open-challenge) and [src/obstacle-challenge](src/obstacle-challenge).
 2. **Hand tests:** the car or its sensors are moved by hand to check the decision logic before the car drives itself. This let us develop the algorithm while the chassis was still being built.
 3. **Measured experiments** to choose parameters: TOF ROI and mounting angle with a tape measure and a control surface (journal §8.2 and Phase 10, [`tof_roi_budget_test`](https://github.com/henryalejandrorieraloza-sudo/WRO-2026-Future-Engineers-Journal/tree/06f5685ccd94ee9dd8e3f550c635fe16d0a5c412/src/hardware-tests/tof_roi_budget_test)), HSV thresholds in the [camera viewer](src/tools/camera_viewer/camera_viewer.html).
 4. **Driving tests on realistic layouts** generated by Scenario Roulette with the official procedure.
@@ -1075,7 +1091,9 @@ Only measured values, each with its source. Values that are still calculated are
 
 ---
 
-## 12. How to build, compile and upload
+<a id="12-how-to-build-compile-and-upload"></a>
+
+## 12. Build, Compilation and Upload Instructions
 
 ### 12.1 Hardware
 
