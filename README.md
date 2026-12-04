@@ -30,7 +30,7 @@ Here you will find the full engineering process (what we tried, what failed, the
 |---|---|
 | **Size / mass** | 17.5 × 9 × 6 cm · 248 g (limits: 30 × 20 × 30 cm, 1.5 kg) |
 | **Main controller** | Arduino Nano (ATmega328P) |
-| **Vision** | ESP32-S3-CAM (OV2640) running our own colour-detection pipeline, 160 × 120 pixels (`obstacle_camera_v3_2`), one text message per picture to the Nano over a wired UART |
+| **Vision** | ESP32-S3-CAM (OV2640) running our own colour-detection pipeline, 160 × 120 pixels (`obstacle_camera_v3_2`), one text message per frame to the Nano over a wired UART |
 | **Sensors** | 4 × TOF400C laser distance sensors (VL53L1X), BMI160 gyroscope, motor encoder |
 | **Drive / steering** | One N20 12 V 1000 rpm motor with encoder → 1 : 1 rear differential · parallel **rack-and-pinion** steering (module 1 mm) with an MG90 servo |
 | **Chassis** | 3D-printed PLA base (v4, all joints screwed) carrying a custom PCB (EasyEDA → JLCPCB) · cast silicone tyres · wheelbase 9 cm, ±40° steering, 10.7 cm turning radius |
@@ -39,7 +39,24 @@ Here you will find the full engineering process (what we tried, what failed, the
 
 ---
 
-## Start here
+<a id="start-here"></a>
+
+## Quick Start
+
+[Build and upload](#12-how-to-build-compile-and-upload) · [Test records](docs/TESTS.md) · [Videos](video/video.md)
+
+### Results at a glance
+
+| Test | Recorded result |
+|---|---|
+| Open Challenge, 24 November | Six runs, each scoring 30/30 in 24.21–25.19 s |
+| Obstacle Challenge, 23–24 November | Three runs, each scoring 47/62 in 100, 101 and 120 s (mean 107 s) |
+| Straight-line speed, 4 December | 0.96 m/s over 1 m at Open Challenge PWM 150 |
+| Driving camera, 4 December | 7 FPS at 160 × 120 with serial output enabled and video streaming disabled |
+
+In all three Obstacle runs, the car stopped in the correct section. The remaining 15 points were for final parallel parking, which we have yet to implement.
+
+### Evaluation guide
 
 Short on time? These five links show the car working, what we measured, how to rebuild it and why it is built this way.
 
@@ -55,28 +72,32 @@ Older designs that are no longer in the code are kept in the [engineering journa
 
 ---
 
-## Contents
+<a id="contents"></a>
 
-0. [How this repository answers the documentation rubric](#how-this-repository-answers-the-documentation-rubric)
-1. [Repository structure](#1-repository-structure)
-2. [The team](#2-the-team)
-3. [The challenge](#3-the-challenge)
-4. [Vehicle photos and videos](#4-vehicle-photos-and-videos)
-5. [Mobility and mechanical design](#5-mobility-and-mechanical-design)
-6. [Power and sensor architecture](#6-power-and-sensor-architecture)
-7. [Software architecture](#7-software-architecture)
-8. [Open Challenge strategy](#8-open-challenge-strategy)
-9. [Obstacle Challenge strategy](#9-obstacle-challenge-strategy)
-10. [Systems thinking: constraints, trade-offs and risks](#10-systems-thinking-constraints-trade-offs-and-risks)
-11. [Testing workflow and metrics](#11-testing-workflow-and-metrics)
-12. [How to build, compile and upload](#12-how-to-build-compile-and-upload)
-13. [Current status and next steps](#13-current-status-and-next-steps)
-14. [Versions and release notes](#14-versions-and-release-notes)
-15. [Use of AI tools](#15-use-of-ai-tools)
+## Table of Contents
+
+0. [Documentation Rubric](#how-this-repository-answers-the-documentation-rubric)
+1. [Repository Structure](#1-repository-structure)
+2. [Team Members and Responsibilities](#2-the-team)
+3. [Competition Requirements](#3-the-challenge)
+4. [Vehicle Gallery and Demonstrations](#4-vehicle-photos-and-videos)
+5. [Mechanical Design and Mobility](#5-mobility-and-mechanical-design)
+6. [Electrical and Sensor Architecture](#6-power-and-sensor-architecture)
+7. [Software Architecture](#7-software-architecture)
+8. [Open Challenge Strategy](#8-open-challenge-strategy)
+9. [Obstacle Challenge Strategy](#9-obstacle-challenge-strategy)
+10. [Engineering Constraints, Trade-offs and Risks](#10-systems-thinking-constraints-trade-offs-and-risks)
+11. [Experimental Validation and Performance](#11-testing-workflow-and-metrics)
+12. [Build, Compilation and Upload Instructions](#12-how-to-build-compile-and-upload)
+13. [Current Status and Future Development](#13-current-status-and-next-steps)
+14. [Version History](#14-versions-and-release-notes)
+15. [AI-Assisted Development](#15-use-of-ai-tools)
 
 ---
 
-## How this repository answers the documentation rubric
+<a id="how-this-repository-answers-the-documentation-rubric"></a>
+
+## Documentation Rubric
 
 For the evaluators: where to find each criterion of the *Future Engineers 2026 Documentation Rubric*. Step-by-step reading route with the commands to check the history: [docs/EVALUATION_ROUTE.md](docs/EVALUATION_ROUTE.md).
 
@@ -91,7 +112,9 @@ For the evaluators: where to find each criterion of the *Future Engineers 2026 D
 ---
 
 
-## Summary
+<a id="summary"></a>
+
+## Project Overview
 
 - **Vehicle:** 17.5 × 9 × 6 cm, 248 g. Rear drive motor with encoder, rack-and-pinion steering, a custom PCB, laser distance sensors and a gyroscope.
 - **Controllers:** Arduino Nano for driving; ESP32S3-CAM for camera vision, which sends pillar detections to the Nano over UART.
@@ -99,7 +122,7 @@ For the evaluators: where to find each criterion of the *Future Engineers 2026 D
 - **Obstacle Challenge:** `obstacle_challenge` locks the round direction from the first floor line, turns every corner in reverse with the gyroscope and the front / rear distance sensors, dodges red and green pillars on an odometry map, and stops after the last line (§9). The camera board (`obstacle_camera_v3_2`) finds the pillars and lines. The first stage leaves the parking lot after START (§9.7); runs 1–3 in `docs/TESTS.md` started from the lot.
 - **Repository:** 264 commits on `main` at commit `ebc30c8` (24 Nov 2026). Commit history and the 1/5 rule are in [docs/COMMITS.md](docs/COMMITS.md). Open items and deadlines are in §14.1. AI use is in §15.
 
-## 1. Repository structure
+## 1. Repository Structure
 
 ```
 .
@@ -110,7 +133,7 @@ For the evaluators: where to find each criterion of the *Future Engineers 2026 D
 │   └── images/                 ← plots used in the journal
 ├── schemes/                 ← schematic, wiring diagram, PCB, power budget, BOM, datasheets
 ├── src/                     ← all source code (see src/README.md)
-│   ├── hardware-tests/         ← one test per component: motor + encoder, steering servo, 4 TOF + gyroscope, camera, gyro 90° hand turn, 90° turn in motion
+│   ├── hardware-tests/         ← one test per component: motor + encoder, steering servo, 4 ToF + gyroscope, camera, gyro 90° hand turn, 90° turn in motion
 │   ├── open-challenge/         ← open_challenge: the Open Challenge program (3 laps, stops at the start position)
 │   ├── obstacle-challenge/     ← the Obstacle Challenge: driving program with the parking exit, camera vision (v3.2)
 │   └── tools/                  ← browser tools: camera_viewer (test the camera), scenario-roulette (track layouts)
@@ -135,7 +158,9 @@ For the evaluators: where to find each criterion of the *Future Engineers 2026 D
 
 ---
 
-## 2. The team
+<a id="2-the-team"></a>
+
+## 2. Team Members and Responsibilities
 
 <div align="center">
   <img src="t-photos/team_official.jpg" alt="Team X67" width="600">
@@ -164,7 +189,9 @@ This is our **first year** in the Future Engineers category. We are students of 
 
 ---
 
-## 3. The challenge
+<a id="3-the-challenge"></a>
+
+## 3. Competition Requirements
 
 | Challenge | Task |
 |---|---|
@@ -187,7 +214,7 @@ How the car and this repository meet each rule of the *WRO 2026 Future Engineers
 | 11.6 / 11.10 / 11.17 | Autonomous; no radio, Bluetooth or Wi-Fi during rounds; only wired links between components | The Nano has no radio. The camera board's Wi-Fi is **never started** in the competition code (the camera talks to the Nano by UART cable). The Wi-Fi web-server sketch we used on the bench in October (`camera_webserver_emakefun`) is no longer in `main`; it stays in the git history |
 | 9.6 / 9.10 / 9.11 / 9.14 | Placed switched off; one power switch; waiting state; one start button; pressing it starts the run | Power switch → program calibrates the gyro and waits in `WAIT`; one push button on D10 starts the run |
 | 9.9 / 11.7 | No data entered by switches, part positions or sensor calibration before the round; no signals during the run | The program reads nothing from the team: the gyro offset is measured **automatically** by the program at power-on with the car still, and the turn direction and wall positions are detected by the sensors during the run |
-| 9.16 / 9.21 / App. A.4 | Drive in the round direction; reverse only within the section where it changed direction and the next one | Open Challenge: direction detected at the first corner, no reverse gear. Obstacle Challenge: the direction is set by the first floor line, and **every corner is turned in reverse gear** (front TOF at 40 cm → back up while steering → rear TOF at 20 cm). This reverse move happens inside the corner section, the same section where the car changes direction, so it complies with 9.21 / App. A.4: the rule allows driving against the round direction in that section and the neighbouring one (cases 1, 2 and 4), case 6 allows back-to-front driving, and the back-up never reaches the second neighbouring section (case 3). The rear TOF stop (20 cm) and `MAX_REVERSE_MS` keep it short |
+| 9.16 / 9.21 / App. A.4 | Drive in the round direction; reverse only within the section where it changed direction and the next one | Open Challenge: direction detected at the first corner, no reverse gear. Obstacle Challenge: the direction is set by the first floor line, and **every corner is turned in reverse gear** (front ToF at 40 cm → back up while steering → rear ToF at 20 cm). This reverse move happens inside the corner section, the same section where the car changes direction, so it complies with 9.21 / App. A.4: the rule allows driving against the round direction in that section and the neighbouring one (cases 1, 2 and 4), case 6 allows back-to-front driving, and the back-up never reaches the second neighbouring section (case 3). The rear ToF stop (20 cm) and `MAX_REVERSE_MS` keep it short |
 | 9.18 | Do not move walls; in the Open Challenge do not touch the outer wall | Open: the car keeps 100 mm from the **inner** wall (`INNER_TARGET_MM`), so the outer wall stays far away; any wall closer than 70 mm forces a full correction away from it (`SAFE_WALL_MM`); wheels blocked for 0.5 s → stop |
 | 9.22 / 9.24.2 / 9.24.3 / App. A.2–A.3 | After 3 laps stop completely inside the starting section (no movement after 15 s; judged after 30 s still); passing into the next corner ends the round without the stop points | After the **12th** turn — Open: drives `LSTART − D1` (the start straight measured on lap 2) and stops at the start position; Obstacle: drives 0.45 s past the next line. Then **active brake for 1 s** (both TB6612FNG inputs HIGH) and the motor is switched off (§8.2, §9.6) |
 | 9.23 | One repair per round; no program upload, no data entry | Nothing to configure: after a repair the car is switched on and started with the same button |
@@ -197,7 +224,9 @@ How the car and this repository meet each rule of the *WRO 2026 Future Engineers
 
 ---
 
-## 4. Vehicle photos and videos
+<a id="4-vehicle-photos-and-videos"></a>
+
+## 4. Vehicle Gallery and Demonstrations
 
 | Front | Back | Top |
 |---|---|---|
@@ -214,7 +243,9 @@ How the car and this repository meet each rule of the *WRO 2026 Future Engineers
 
 ---
 
-## 5. Mobility and mechanical design
+<a id="5-mobility-and-mechanical-design"></a>
+
+## 5. Mechanical Design and Mobility
 
 All 28 STL files (26 printed parts and 2 tyre moulds), the full STEP assembly, the CAD of every iteration and the tyre-casting process are in [models/README.md](models/README.md).
 
@@ -234,7 +265,7 @@ All 28 STL files (26 printed parts and 2 tyre moulds), the full STEP assembly, t
 - **Why so small:** the narrowest corridor is 60 cm. A short, narrow car has more free space on each side to correct its path and to pass pillars, and a short wheelbase turns in a smaller radius.
 - **Stability:** the car is only 6 cm high and the heaviest parts (battery, motor, PCB) are in its lower half, so the centre of mass is low and the car does not roll in turns. The PCB is 1.6 mm FR-4 and is screwed to the base, which makes the whole chassis stiff.
 - **Everything is screwed:** in chassis v2 some parts were held with tape, which showed the design was incomplete. In v3 every joint is a screw, so the geometry does not change after a crash or after taking the car apart.
-- **Front protrusion (parking-lot rule):** the front protrusion is a separate narrow printed plate (31 × 65 × 1 mm) that is screwed to the front of the 120 mm base and extends it forward, purely to add length. It does **not** carry or move the camera: the camera's position relative to the rear (encoder) axle, `CAM_FWD_CM = 11.7 cm` in the odometry code, is fixed by where the camera board sits and is unaffected by how far the tab sticks out. The real purpose is the Obstacle Challenge parking-lot rule (rules §5, Figure 4): the lot is 20 cm wide and 1.5 × the car's declared length long. Without the protrusion the car measures ≈ 13.5 cm (the 12 cm base plus the small overhang of the camera), giving a ≈ 20.25 cm lot; with it the car measures 17.5 cm, giving a ≈ 26.25 cm lot — about 6 extra cm of manoeuvring room inside the parking walls. That margin costs nothing in manoeuvrability, because neither the wheelbase (9 cm) nor the maximum steering angle (40°, measured with a protractor, `docs/TESTS.md`) — the two things that actually decide how tight the car can turn to park — change at all. The only trade-off is a few extra centimetres of overall length, which we accepted because the car is still well under the 30 cm limit (§5.1 above) and the tab is narrow enough not to interfere with the front TOF sensor's field of view.
+- **Front protrusion (parking-lot rule):** the front protrusion is a separate narrow printed plate (31 × 65 × 1 mm) that is screwed to the front of the 120 mm base and extends it forward, purely to add length. It does **not** carry or move the camera: the camera's position relative to the rear (encoder) axle, `CAM_FWD_CM = 11.7 cm` in the odometry code, is fixed by where the camera board sits and is unaffected by how far the tab sticks out. The real purpose is the Obstacle Challenge parking-lot rule (rules §5, Figure 4): the lot is 20 cm wide and 1.5 × the car's declared length long. Without the protrusion the car measures ≈ 13.5 cm (the 12 cm base plus the small overhang of the camera), giving a ≈ 20.25 cm lot; with it the car measures 17.5 cm, giving a ≈ 26.25 cm lot — about 6 extra cm of manoeuvring room inside the parking walls. That margin costs nothing in manoeuvrability, because neither the wheelbase (9 cm) nor the maximum steering angle (40°, measured with a protractor, `docs/TESTS.md`) — the two things that actually decide how tight the car can turn to park — change at all. The only trade-off is a few extra centimetres of overall length, which we accepted because the car is still well under the 30 cm limit (§5.1 above) and the tab is narrow enough not to interfere with the front ToF sensor's field of view.
 
 <div align="center">
   <img src="models/images/front_protrusion.png" alt="Front protrusion close-up" height="220">
@@ -286,7 +317,7 @@ Recipe: **30 g of part A + 23 drops of part B**, from the formula **B = ¾ · A*
 
 | Version | Change | Reason (data / test) |
 |---|---|---|
-| Chassis 1 → 2 | Side TOF sensors raised **1.5 cm** | The beam passed over the 10 cm wall and read the far side of the field (journal Problem 16). After the change the walls are detected reliably |
+| Chassis 1 → 2 | Side ToF sensors raised **1.5 cm** | The beam passed over the 10 cm wall and read the far side of the field (journal Problem 16). After the change the walls are detected reliably |
 | Chassis 1 → 2 | SG90 → MG90 servo | Servo moved inside its mount (journal Problem 8) |
 | v1 → v2 | Ackermann with tie rods → Ackermann driven by a steering rack | Goal: move both wheels from one part (the rack) instead of two separate tie rods. It did not remove the friction of the Ackermann arms (journal Problems 29, 33), which led to v3 |
 | v2 → v3 | Ackermann → **parallel rack and pinion** (12 teeth, module 1 mm) | The linkage was too tight; three servos were damaged (journal Problems 17, 29, 33) |
@@ -294,7 +325,7 @@ Recipe: **30 g of part A + 23 drops of part B**, from the formula **B = ¾ · A*
 | v2 → v3 | Sizes adapted in the CAD instead of improvised fixes; new camera and servo mounts | v2 needed hand adaptations and tape |
 | v2 → v3 | Tape removed, every joint screwed | Tape showed the design was not complete and let the geometry change |
 | Printed → cast | Silicone tyres | More grip on the mat; repeatable recipe |
-| v3 → v4 | Side TOF brackets straight (0°) instead of 30° | On the black wall the angled beam read ~198 cm for a 30 cm wall; straight it reads 32.0 cm (journal Phase 10) |
+| v3 → v4 | Side ToF brackets straight (0°) instead of 30° | On the black wall the angled beam read ~198 cm for a 30 cm wall; straight it reads 32.0 cm (journal Phase 10) |
 | v3 → v4 | Front protrusion screwed to the base (car 17.5 cm long) | Parking lot = 1.5 × car length, so the lot grows from ≈ 20 cm to ≈ 26 cm with no change to wheelbase or steering (§5.1) |
 | v3 → v4 | Steering re-measured: centre 85, ±40° (75 units left, 85 right); limits in `open_challenge` 5 / 165 (85 ± 80) | The new chassis moved the servo; the driving programs used the new values from 22 Nov (journal §19.2); `obstacle_challenge` uses the same 5 / 165 (aligned 24 Nov 2026) |
 
@@ -307,7 +338,9 @@ Recipe: **30 g of part A + 23 drops of part B**, from the formula **B = ¾ · A*
 
 ---
 
-## 6. Power and sensor architecture
+<a id="6-power-and-sensor-architecture"></a>
+
+## 6. Electrical and Sensor Architecture
 
 The full electrical documentation is in [schemes/README.md](schemes/README.md): schematic, wiring diagram, BOM with the reason for every component, power budget, PCB manufacturing and datasheets.
 
@@ -331,7 +364,7 @@ The peak column is the worst case of every load at once (motor at stall 1.03 A, 
 
 The motor uses the battery voltage directly (it is a 12 V motor); everything else uses a **switching** 5 V regulator, because a linear one would waste more power as heat than all the electronics consume. The 3 A buck has a wide margin over the ≈ 1.67 A peak of the 5 V rail (servo stall ≈ 1.27 A), so a servo stall should not reset the camera, and the 470 µF capacitor on the servo header absorbs its fast peaks (§10.3).
 
-**The TOF sensors take 5 V from the buck rail**, like the other sensors and the camera. The classic Nano works with 5 V logic, so the 5 V sensors talk to it directly. The cost: the servo's current peaks now share the rail with the sensors. The 3 A buck margin and the 470 µF servo capacitor keep that rail steady: since 17 Nov the sensors have run on it with no noise. Full budget and failure analysis: [schemes/README.md §4](schemes/README.md#4-power-system).
+**The ToF sensors take 5 V from the buck rail**, like the other sensors and the camera. The classic Nano works with 5 V logic, so the 5 V sensors talk to it directly. The cost: the servo's current peaks now share the rail with the sensors. The 3 A buck margin and the 470 µF servo capacitor keep that rail steady: since 17 Nov the sensors have run on it with no noise. Full budget and failure analysis: [schemes/README.md §4](schemes/README.md#4-power-system).
 
 **A 470 µF / 16 V electrolytic capacitor sits on the servo header** (+ to `5V`, − to `GND`, as close to the connector as possible). The servo's current peaks used to drop the shared supply and caused motor cuts, false encoder pulses, a lost gyro and Nano resets; the capacitor supplies those peaks locally. Before / after tables: journal §17.7 and [`servo_noise_test`](src/hardware-tests/servo_noise_test).
 
@@ -359,10 +392,10 @@ The PCB was designed for the Nano ESP32; after that board was damaged (journal P
 | TB6612FNG | STBY | tied to +5 V on the PCB (always enabled) |
 | Steering servo | Signal | D9 |
 | Start button | Input | D10 |
-| I²C bus (4 × TOF + BMI160) | SDA / SCL | A4 / A5 |
-| TOF BACK / FRONT / RIGHT / LEFT | XSHUT | A0 / A1 / A2 / A3 |
+| I²C bus (4 × ToF + BMI160) | SDA / SCL | A4 / A5 |
+| ToF BACK / FRONT / RIGHT / LEFT | XSHUT | A0 / A1 / A2 / A3 |
 
-All four TOF sensors share one I²C bus with the gyroscope. At start-up every sensor is switched off with its XSHUT pin, then switched on one at a time and given its own address (driving programs: LEFT 0x2A, RIGHT 0x2B, REAR 0x2C, FRONT 0x2D; `open_challenge` only uses LEFT and RIGHT and keeps the other two in reset; the hardware test `tof_and_gyro_test` uses 0x30–0x33).
+All four ToF sensors share one I²C bus with the gyroscope. At start-up every sensor is switched off with its XSHUT pin, then switched on one at a time and given its own address (driving programs: LEFT 0x2A, RIGHT 0x2B, REAR 0x2C, FRONT 0x2D; `open_challenge` only uses LEFT and RIGHT and keeps the other two in reset; the hardware test `tof_and_gyro_test` uses 0x30–0x33).
 
 **ESP32-S3-CAM** (camera pins = ESP32S3_EYE layout): SDA 4, SCL 5, XCLK 15, VSYNC 6, HREF 7, PCLK 13, Y2–Y9 = 11, 9, 8, 10, 12, 18, 17, 16. UART to the Nano: GPIO43 (TX) → Nano D0 only. GPIO44 is not used (`NANO_RX_PIN = -1`: the camera never listens to the Nano).
 
@@ -396,18 +429,18 @@ What each sensor does in each program (read from the code):
 
 | Sensor | Placement | `open_challenge` | `obstacle_challenge` | Why this placement (field geometry) |
 |---|---|---|---|---|
-| **TOF LEFT / RIGHT** (0x2A / 0x2B) | Both sides, **straight (0°), facing the wall squarely**, centre ~5 cm from the floor, level | Lane: 100 mm from the inner wall. Corner: the inner reading jumps 250 mm above its learned normal distance, or above 1200 mm | Centring between the walls when no pillar is on the map; a wall under 70 mm forces a full correction | The wall is 10 cm high, so a beam centred at 5 cm stays on it. We first angled them 30° forward to see corners earlier, but on the black wall the angled beam returned almost no light (journal Phase 10) |
-| **TOF FRONT** (0x2D) | Front centre, facing forward | Off (XSHUT held LOW) | After a corner line, the car drives on until the front wall is **40 cm** away, then starts the reverse turn | A line is seen only within ~16–23 cm of the camera, which is not a distance to the wall; the front sensor measures the wall directly (journal §18.3) |
-| **TOF REAR** (0x2C) | Rear centre, facing back | Off (XSHUT held LOW) | Ends the back-up after each reverse turn when the rear wall is **20 cm** away (30 cm by encoder if it gives no data) | After the reverse turn the rear faces the outer wall of the corner, so the back-up ends at the same place in every corner |
+| **ToF LEFT / RIGHT** (0x2A / 0x2B) | Both sides, **straight (0°), facing the wall squarely**, centre ~5 cm from the floor, level | Lane: 100 mm from the inner wall. Corner: the inner reading jumps 250 mm above its learned normal distance, or above 1200 mm | Centring between the walls when no pillar is on the map; a wall under 70 mm forces a full correction | The wall is 10 cm high, so a beam centred at 5 cm stays on it. We first angled them 30° forward to see corners earlier, but on the black wall the angled beam returned almost no light (journal Phase 10) |
+| **ToF FRONT** (0x2D) | Front centre, facing forward | Off (XSHUT held LOW) | After a corner line, the car drives on until the front wall is **40 cm** away, then starts the reverse turn | A line is seen only within ~16–23 cm of the camera, which is not a distance to the wall; the front sensor measures the wall directly (journal §18.3) |
+| **ToF REAR** (0x2C) | Rear centre, facing back | Off (XSHUT held LOW) | Ends the back-up after each reverse turn when the rear wall is **20 cm** away (30 cm by encoder if it gives no data) | After the reverse turn the rear faces the outer wall of the corner, so the back-up ends at the same place in every corner |
 | **BMI160** | Flat on the PCB | Heading hold (P + I) and 90° turns | Heading hold (P + D, + I in lane mode) and 90° reverse turns | Flat mounting makes the Z axis the turning axis; only yaw is used |
 | **Encoder** (on the motor) | Rear drive | Distances `D1`, `LSTART` for the stop at the start position; stall check | Odometry map of each straight for the pillars; back-up fallback; stall check | Measured with the motor running: 9.27 ticks per cm |
 | **Camera** | Front, slightly down, 11.7 cm ahead of the rear axle | Not used | Pillars (5–40 cm ahead), floor lines, magenta walls | 160° wide-angle lens, so it also sees outside the field; that is why only the floor band of the picture is searched (rows 58–119 for pillars, 70–119 for lines), so objects outside the field are ignored |
 
-**Why TOF and not infrared or ultrasonic:** our first sensors were Sharp infrared sensors. Their output is non-linear, so noise grows with distance, and our tests showed they were unreliable beyond 50–60 cm, less than one corridor width (journal Problem 3). We also proved that the standard deviation of their readings could not tell a wall from an open side (journal Problem 2). Ultrasonic sensors have a wide cone that sees the floor and the neighbouring walls. The VL53L1X measures up to 4 m and lets us narrow its measurement area (ROI) in software.
+**Why ToF and not infrared or ultrasonic:** our first sensors were Sharp infrared sensors. Their output is non-linear, so noise grows with distance, and our tests showed they were unreliable beyond 50–60 cm, less than one corridor width (journal Problem 3). We also proved that the standard deviation of their readings could not tell a wall from an open side (journal Problem 2). Ultrasonic sensors have a wide cone that sees the floor and the neighbouring walls. The VL53L1X measures up to 4 m and lets us narrow its measurement area (ROI) in software.
 
 **Calibration**
 
-- **TOF ROI chosen by experiment, twice.** First (journal §8.2) we chose ROI 1 × 6 because it gave the biggest difference between "wall" and "no wall". Later tests with a tape measure (journal Phase 10) showed that with the sensor at 30° on the black wall it read **~2 m at every distance** (30, 40, 50, 60 cm and no wall) — the difference was real, but the distance was not. With the sensor **straight** and **ROI 16 × 8**, the black wall at 40 cm reads 38.1 cm, 30/30 valid readings, spread < 1 cm. Reliable range: about 45 cm.
+- **ToF ROI chosen by experiment, twice.** First (journal §8.2) we chose ROI 1 × 6 because it gave the biggest difference between "wall" and "no wall". Later tests with a tape measure (journal Phase 10) showed that with the sensor at 30° on the black wall it read **~2 m at every distance** (30, 40, 50, 60 cm and no wall) — the difference was real, but the distance was not. With the sensor **straight** and **ROI 16 × 8**, the black wall at 40 cm reads 38.1 cm, 30/30 valid readings, spread < 1 cm. Reliable range: about 45 cm.
 
   | Black wall at 30 cm | ROI 1×6 | ROI 8×8 | ROI 16×16 |
   |---|---|---|---|
@@ -421,11 +454,11 @@ What each sensor does in each program (read from the code):
 - **Steering:** centre and limits found with the interactive `servo_test` sketch, with 2–3° of margin before each mechanical stop; wheel angle at each stop checked with a protractor (±40°).
 - **Camera colours:** the camera settings are frozen 5 s after power-on; the H, S, V of each colour are read from the probe boxes the camera prints (or the camera viewer, §12.5), and only then are the ranges changed (journal §17.5).
 
-**Noise and interference we considered:** sunlight and strong lamps raise the TOF ambient-light level (we print the ambient value in the diagnostic sketch); dark walls return little light, and almost none when the beam hits them at an angle (journal Phase 10), so the side sensors face the wall squarely and "signal fail" readings are ignored; objects outside the field (people, flags) can look like pillars to the camera, so only a horizontal band of the image is searched.
+**Noise and interference we considered:** sunlight and strong lamps raise the ToF ambient-light level (we print the ambient value in the diagnostic sketch); dark walls return little light, and almost none when the beam hits them at an angle (journal Phase 10), so the side sensors face the wall squarely and "signal fail" readings are ignored; objects outside the field (people, flags) can look like pillars to the camera, so only a horizontal band of the image is searched.
 
 ---
 
-## 7. Software architecture
+## 7. Software Architecture
 
 ### 7.1 Two boards, each doing what it is best at
 
@@ -437,7 +470,7 @@ flowchart LR
         C --> D[Closest pillar in cm<br>+ floor lines]
     end
     subgraph NANO["Arduino Nano — control"]
-        E[4 × TOF<br>distances] --> H[State machine]
+        E[4 × ToF<br>distances] --> H[State machine]
         F[BMI160<br>heading] --> H
         G[Encoder<br>distance] --> H
         H --> I[Steering servo D9]
@@ -453,11 +486,11 @@ flowchart LR
 
 | Module | Board | What it does | Code |
 |---|---|---|---|
-| TOF driver | Nano | Address assignment through XSHUT (unique I²C address per sensor), continuous ranging, ROI 16 × 8 | [`tof_and_gyro_test`](src/hardware-tests/tof_and_gyro_test) (4 sensors); [`open_challenge`](src/open-challenge/open_challenge) (left and right, Long mode — filters by distance only: 0 mm or ≥ 4000 mm counts as "far/no wall", the sensor's own range-status flag is not checked) |
+| ToF driver | Nano | Address assignment through XSHUT (unique I²C address per sensor), continuous ranging, ROI 16 × 8 | [`tof_and_gyro_test`](src/hardware-tests/tof_and_gyro_test) (4 sensors); [`open_challenge`](src/open-challenge/open_challenge) (left and right, Long mode — filters by distance only: 0 mm or ≥ 4000 mm counts as "far/no wall", the sensor's own range-status flag is not checked) |
 | Gyro driver | Nano | BMI160 read through I²C registers (no library), offset calibration, yaw integration (`yaw += rate × dt`) | [`tof_and_gyro_test`](src/hardware-tests/tof_and_gyro_test), [`open_challenge`](src/open-challenge/open_challenge), [`obstacle_challenge`](src/obstacle-challenge/obstacle_challenge) |
 | Motor control | Nano | TB6612FNG forward / reverse / active brake with PWM, encoder pulse counting by interrupt | [`motor_encoder_test`](src/hardware-tests/motor_encoder_test) |
 | Steering | Nano | `Servo.h` on the classic Nano (500–2500 µs at 50 Hz). Centre and limits are measured, not assumed | [`servo_test`](src/hardware-tests/servo_test) |
-| Open Challenge program | Nano | Gyro heading hold with an integral term, fixed distance to the inner wall (or corridor centre), corner detection by a jump of the inner side TOF, 90° gyro turn, 12 turns, stop at the start position (§8.0) | [`open_challenge`](src/open-challenge/open_challenge) |
+| Open Challenge program | Nano | Gyro heading hold with an integral term, fixed distance to the inner wall (or corridor centre), corner detection by a jump of the inner side ToF, 90° gyro turn, 12 turns, stop at the start position (§8.0) | [`open_challenge`](src/open-challenge/open_challenge) |
 | Earlier Open sketches | Nano | Wall-following PIDs, corner and turn sketches that led to `open_challenge` | History: [`corner_turn_timed`](https://github.com/henryalejandrorieraloza-sudo/WRO-2026-Future-Engineers-Journal/tree/f5aa0e6825ab4aaec6edc42665a4e4d067a71765/src/open-challenge/corner_turn_timed), [`turn_left_90_pid_brake`](https://github.com/henryalejandrorieraloza-sudo/WRO-2026-Future-Engineers-Journal/tree/f5aa0e6825ab4aaec6edc42665a4e4d067a71765/src/open-challenge/turn_left_90_pid_brake), [`wall_follow_nearest_gyro`](https://github.com/henryalejandrorieraloza-sudo/WRO-2026-Future-Engineers-Journal/tree/f5aa0e6825ab4aaec6edc42665a4e4d067a71765/src/open-challenge/wall_follow_nearest_gyro) |
 | Camera viewer | PC browser | Test page for the camera board, used with `camera_test` (320 × 240): live picture, pillar mask, orange / blue line mask, rows ignored, per-line status, RGB / HSV of any pixel (§12.5) | [`camera_viewer.html`](src/tools/camera_viewer/camera_viewer.html) |
 | Obstacle vision v3.2 | Camera | Locked camera, 160 × 120, 2 × 2 blocks, time filter, pillar position in cm (§9.3), red / magenta vote, orange and blue lines with the long-and-thin test and the floor-above check (§9.2); 14-field message to the Nano (the Nano reads 12) | [`obstacle_camera_v3_2`](src/obstacle-challenge/obstacle_camera_v3_2) |
@@ -482,17 +515,21 @@ Both Nano programs have the same layers, so a fix in one layer (for example the 
 
 **Why we wrote our own drivers:** the BMI160 library we tried only returned zeros without reporting any error (journal Problem 14), and the servo libraries of the first board (a Nano ESP32) did not work (journal Problem 6). On the classic Arduino Nano the standard `Servo.h` works, so steering uses it, and the BMI160 is read with our own register-level driver, which is short, fully understood and faster.
 
-**Why our own vision code instead of OpenCV:** OpenCV does not run on a microcontroller without an operating system; a Raspberry Pi would add weight, a second battery and a long boot time to a 30 × 20 cm car; and colour detection does not need a neural network. The 320 × 240 pipeline ran at ~12.5 fps with pillars and floor lines (the 160 × 120 version is to be measured), and was verified pixel by pixel against its JavaScript copy. The full comparison (OpenMV, Pixy2, HuskyLens, Raspberry Pi) is in [journal §6.2](docs/ENGINEERING_JOURNAL.md#62-why-we-wrote-the-vision-ourselves-instead-of-using-opencv).
+**Why we wrote our own vision software.** We chose the ESP32-S3 to keep the vehicle light and avoid adding a separate computer. We can tune the colour thresholds and inspect each processing step. We checked the earlier 320 × 240 pipeline pixel by pixel against its JavaScript counterpart.
+
+The earlier pipeline processed about 12.5 FPS. On 4 December, the driving firmware processed 7 FPS at 160 × 120 with video streaming off. That gives the controller a new observation about every 143 ms on average. The frame contains 75% fewer pixels, yet throughput fell by about 44%. Because the software also changed, these measurements cannot isolate the effect of resolution. We plan to time image capture, classification, geometry calculations and serial output separately.
+
+The full comparison (OpenMV, Pixy2, HuskyLens, Raspberry Pi) is in [journal §6.2](docs/ENGINEERING_JOURNAL.md#62-why-we-wrote-the-vision-ourselves-instead-of-using-opencv).
 
 ---
 
-## 8. Open Challenge strategy
+## 8. Open Challenge Strategy
 
 ### 8.0 The Open Challenge program: `open_challenge` (20 November)
 
 [`open_challenge`](src/open-challenge/open_challenge/open_challenge.ino) drives `LAPS` laps (3 = the full Open Challenge, 12 turns) and **stops at the position where it started**. The seven earlier sketches that led to it were removed from `main` (their design is in [journal §25](docs/ENGINEERING_JOURNAL.md#25-archive-of-earlier-open-challenge-designs)); they stay in the git history (`git checkout f5aa0e6 -- src/open-challenge`).
 
-**Hardware it uses:** left and right TOF (Long mode, ROI 16 × 8, 50 ms; addresses 0x2A / 0x2B), BMI160 gyroscope, encoder (9.27 ticks per cm, measured with the motor running; see the table below), TB6612FNG motor, steering servo, start button D10. The front and rear TOF stay soldered but are **held in reset (XSHUT LOW)**, so they never answer at 0x29 and cannot clash with the two sensors in use.
+**Hardware it uses:** left and right ToF (Long mode, ROI 16 × 8, 50 ms; addresses 0x2A / 0x2B), BMI160 gyroscope, encoder (9.27 ticks per cm, measured with the motor running; see the table below), TB6612FNG motor, steering servo, start button D10. The front and rear ToF stay soldered but are **held in reset (XSHUT LOW)**, so they never answer at 0x29 and cannot clash with the two sensors in use.
 
 The states and transitions are drawn in [§8.2](#82-state-machine).
 
@@ -501,7 +538,7 @@ The states and transitions are drawn in [§8.2](#82-state-machine).
 | **Straight** | Hold the target heading (an exact multiple of 90°) with a P + I controller on the gyroscope (`KP_HEAD = 2.0`, `KI_HEAD = 4.0`); the integral learns the real straight servo angle (the car pulled left at the centre position) |
 | **Lane in the corridor** | `LANE_MODE 1`: keep a fixed distance to the **inner** wall (`INNER_TARGET_MM`); `LANE_MODE 0`: drive in the centre of the corridor using both walls, shifted toward the inner wall by `CENTER_SHIFT_MM`. The lane error changes the target heading by at most 12°, and a wall closer than `SAFE_WALL_MM` is avoided at full correction |
 | **Direction of the round** | At corner 1 the first side whose distance jumps is the **inner side** (left = counter-clockwise, right = clockwise). From then on only that side is watched |
-| **Corner detection** | The inner TOF reads `JUMP_DELTA_MM` (250 mm) above its learned normal distance, or above `JUMP_ABS_MM` (1200 mm), `JUMP_CONFIRM` readings in a row. The normal distance is an average that is updated only while a wall is seen |
+| **Corner detection** | The inner ToF reads `JUMP_DELTA_MM` (250 mm) above its learned normal distance, or above `JUMP_ABS_MM` (1200 mm), `JUMP_CONFIRM` readings in a row. The normal distance is an average that is updated only while a wall is seen |
 | **Turn** | Full steering toward the inner side until the **predicted** yaw (yaw + rate × `TURN_PREDICT_S`) reaches old heading ± 90°, then straight again without braking. The turn ends by angle, not by time |
 | **No false corners** | Jumps are ignored for `IGNORE_AFTER_TURN_CM` (60 cm) after a turn, and the inner wall must be seen again (closer than `ARM_WALL_MM`, `ARM_READINGS` in a row) before the next corner counts |
 | **Stopping at the start position** | `D1` = distance from the start to corner 1. With `LAPS ≥ 2`, on lap 2 the car drives the whole start straight and measures `LSTART` (end of turn 4 → corner 5). After the last turn it drives `LSTART − D1` and brakes, which is the start position. With `LAPS = 1` it estimates it from the opposite wall (less exact); if nothing was measured it stops `FALLBACK_CM` after seeing the inner wall |
@@ -519,7 +556,7 @@ The settings are grouped at the top of the file in three blocks: run settings (`
 | Steering centre / limits | 85, left 5, right 165 (85 ± 80) | 85, left 5, right 165 (85 ± 80, same as Open) | A smaller servo angle steers left |
 | Run / turn speed (PWM) | `RUN_PWM` 150, `TURN_PWM` 90 | `RUN_PWM` 70, `TURN_PWM` 70, `REVERSE_PWM` 70 | The Obstacle car is slower on purpose: the camera needs time |
 | Gyro calibration | 300 samples after 0.7 s settling | same | LED blinks while it runs |
-| TOF restart | Left and right only | Triggered by left and right; all four re-initialised | After 0.5 s without data from a side sensor |
+| ToF restart | Left and right only | Triggered by left and right; all four re-initialised | After 0.5 s without data from a side sensor |
 
 The Obstacle driver (`obstacle_challenge`) uses the same steering limits as the Open program: `STEER_CENTER` 85 ± `STEER_RANGE` 80 = 5 / 165 (aligned on 24 Nov 2026). `servo_test` sweeps 10–170 on purpose to find the mechanical stops.
 
@@ -595,7 +632,7 @@ Our priority is to **complete the three laps and stop correctly** — a crash lo
 | Gyro drift over 3 laps | Calibration at rest (300 samples) every time a run starts; the target heading is always an exact multiple of 90°, and the lane term (up to ±12°, with an integral) corrects the small heading error on every straight |
 | Narrow corridor (600 mm) | The inner wall is close, its readings are valid from the start; the car keeps 100 mm from it. This is the layout of the 22 Nov 3-lap run |
 | Car stuck against a wall | Motor on but encoder not moving for 0.5 s → active brake and stop (`STALL_MS`, both programs) |
-| A side sensor stops answering | No data for 0.5 s → both side sensors are restarted (`!!! TOF RESTART`) |
+| A side sensor stops answering | No data for 0.5 s → both side sensors are restarted (`!!! ToF RESTART`) |
 | Never touch the outer wall (rule 9.18) | Open: the car keeps `INNER_TARGET_MM` (100 mm) from the **inner** wall, and any wall closer than `SAFE_WALL_MM` (70 mm) forces a full correction |
 | Wrong first turn | Not handled in the current code: there is no undo. A reverse inside the corner section is allowed (rule 9.21 / App. A.4, §3.1) |
 | Stopping inside the starting section | After exactly **12** turns (3 laps × 4 corners) the car stops at the start position (Open, by encoder) or 0.45 s after the last line (Obstacle), then brakes for 1 s and switches the motor off (§10.4). A 13th turn would carry the car out of the starting section and lose the 3 stop points (rule 9.24.3) |
@@ -606,7 +643,7 @@ The decision tree of 25 October is in [journal §25.3](docs/ENGINEERING_JOURNAL.
 
 ---
 
-## 9. Obstacle Challenge strategy
+## 9. Obstacle Challenge Strategy
 
 ### 9.1 Idea and status
 
@@ -818,7 +855,7 @@ The [camera viewer](src/tools/camera_viewer/camera_viewer.html) is the calibrati
 | `STALL_MS` | 0.5 s | Motor on and wheels still for this long: stop |
 | `MAX_STEER` | 70° | Limit of the steering command |
 
-A side sensor silent for 0.5 s restarts the sensors in use (`!!! TOF RESTART`): the two side sensors in `open_challenge` (front and rear stay off), all four in `obstacle_challenge`.
+A side sensor silent for 0.5 s restarts the sensors in use (`!!! ToF RESTART`): the two side sensors in `open_challenge` (front and rear stay off), all four in `obstacle_challenge`.
 
 ### 9.11 Flowchart of `obstacle_challenge`
 
@@ -862,7 +899,9 @@ Each safety stop above stops the motor and prints its reason on the Serial Monit
 
 ---
 
-## 10. Systems thinking: constraints, trade-offs and risks
+<a id="10-systems-thinking-constraints-trade-offs-and-risks"></a>
+
+## 10. Engineering Constraints, Trade-offs and Risks
 
 ### 10.0 Constraints we designed against
 
@@ -888,11 +927,11 @@ Every design choice in this repository answers one of these limits. The numbers 
 |---|---|---|
 | Camera on its own board | Software, power | The Nano does no image work, so its loop stays fast; the cost is a one-way UART link and the camera's power on the shared 5 V supply |
 | PCB as chassis | Mechanics, electronics, time | Very compact and reliable, but each revision needs a new order and waiting time |
-| TOF height on the chassis | Sensors, software | 1.5 cm higher fixed the readings over the wall without any code change |
-| TOF mounting angle | Sensors, software, strategy | At 30° the black wall returned no light and every decision based on it failed; straight sensors made the data trustworthy and the algorithm simpler |
+| ToF height on the chassis | Sensors, software | 1.5 cm higher fixed the readings over the wall without any code change |
+| ToF mounting angle | Sensors, software, strategy | At 30° the black wall returned no light and every decision based on it failed; straight sensors made the data trustworthy and the algorithm simpler |
 | Steering mechanism | Mechanics, electronics, software | Ackermann friction broke three servos; rack and pinion protects the servo and makes angle → wheel position linear |
 | Car size and mass (17.5 × 9 cm, 248 g) | Mechanics, power, strategy | Light enough for a 1 : 1 drive and a 380 mAh battery; narrow enough to have room on both sides in a 60 cm corridor |
-| TOF on the 5 V buck rail | Power, sensors | The Nano works with 5 V logic, so the sensors connect directly; they share the rail with the servo, which the 3 A buck margin covers |
+| ToF on the 5 V buck rail | Power, sensors | The Nano works with 5 V logic, so the sensors connect directly; they share the rail with the servo, which the 3 A buck margin covers |
 | Servo mount angle | Mechanics, software | Steering centre must be measured in software after every mechanical change |
 | Battery voltage directly to the motor | Power, control | Speed changes as the battery discharges, so turns are controlled by gyro angle, not time |
 
@@ -902,13 +941,13 @@ Every design choice in this repository answers one of these limits. The numbers 
 |---|---|---|
 | TOF400C (VL53L1X) | Sharp infrared | Sharp unreliable beyond 50–60 cm in our tests (journal Problem 3) |
 | Each side compared with its own learned wall distance (jump detection) | Comparing left vs right distances | Comparing magnitudes beyond 50 cm gave false decisions with the Sharp sensors (journal §2.3); the same idea survives in `open_challenge` (§8.3) |
-| Side TOF **straight (0°)** | Angled 30° forward to see corners earlier | Black wall at 30 cm: ~198 cm (wrong) at 30°, 32.0 cm with 30/30 valid readings straight (journal Phase 10). Correct data over early data |
+| Side ToF **straight (0°)** | Angled 30° forward to see corners earlier | Black wall at 30 cm: ~198 cm (wrong) at 30°, 32.0 cm with 30/30 valid readings straight (journal Phase 10). Correct data over early data |
 | ROI **16 × 8** | ROI 1 × 6 | 1 × 6 was invalid even on a white sheet; 16 × 8 measured 38.1 cm at 40 cm, spread < 1 cm; 16 × 16 read short because its tall cone sees the floor |
 | Jump against the wall's learned normal distance (current code, §8.0) | Absolute distance thresholds at ~2 m | Beyond ~45 cm the black wall gives no valid readings, so "far wall" and "no wall" cannot be told apart by absolute distance (journal Phase 10) |
 | Gyro heading hold + a wall term on every straight (`K_LAT`, `KI_LAT`, up to ±12°) | Gyro-only headings | In October a gyro error of ~1.5° per turn grew to more than 8° after 6 turns and the car hit the inner wall (journal Problem 43). The current code corrects it with the measured `GYRO_SCALE` 1.007 and a lane term with an integral on every straight; the October wall re-alignment (`REALIGN_WITH_WALL`) is not in the current code |
 | Moving reference for jump detection (Sharp sensors, September) | Fixed reference | The fixed version tested worse on the track (journal Problem 4). History: the current code uses a learned normal distance instead (§8.3) |
 | Open: 100 mm from the **inner** wall (`LANE_MODE 1`) | Centre of the corridor (`LANE_MODE 0`, still in the code) or the outer wall | The inner wall stays well inside the ~45 cm reliable ToF range on the black wall in both corridor widths, the outer wall stays far away (rule 9.18: never touch it), and the shorter inside path saves time. This setting ran the 3 laps of 22 Nov |
-| Floor lines for corners in the Obstacle Challenge | Side TOF jumps | Pillars near the walls could create false jumps; the lines are fixed by the rules |
+| Floor lines for corners in the Obstacle Challenge | Side ToF jumps | Pillars near the walls could create false jumps; the lines are fixed by the rules |
 | Pillar position in cm + odometry map of the straight (27 Oct) | "Correct third" of the image (our 7 Oct plan) | A pillar passed at a safe distance leaves the picture 15 cm before the car reaches it; with only the picture the car reacted too late (first test, 26 Oct). The map keeps the pillar while it is out of sight and says *how much* to move. Every straight-with-pillars case passed on the track |
 | Obstacle: floor line as a corner **event** + front ToF at 40 cm to start the turn | Turning when the line leaves the picture, or at a line distance in cm | The low camera sees a line only within ~16–23 cm and its message is one picture old, so the line says *a corner is coming* but not *where the wall is*. The front ToF measures the wall itself, so every turn starts at the same distance whatever the speed (journal §18.3) |
 | Camera at 160 × 120 (`obstacle_camera_v3_2`) | 320 × 240 (v3.1) | 4 × fewer pixels per picture, which we expected to give more messages per second for the pillar map; the cost is coarser distances (a pillar at 20 cm is ~12 px wide instead of ~25). **Measured on 4 Dec (Serial only, no streaming): 7 fps**, lower than the ~12.5 fps of the 320 × 240 pipeline (journal §19.1), so the expected gain did not appear. We still drive with it: at the Obstacle speed (PWM 70) seven pictures per second are enough, as the three logged runs show (47 points each, no pillar moved, `docs/TESTS.md`) |
@@ -933,7 +972,7 @@ Every design choice in this repository answers one of these limits. The numbers 
 |---|---|
 | Previous main board (Nano ESP32; the car now uses a classic Arduino Nano, same footprint and pinout, §6.2) lost during an upload with the robot powered and USB connected; the cause is not confirmed (journal Problem 31) | Battery only reaches VIN, VM and the buck; code is uploaded with the battery **off** |
 | Fully charged battery (13.05 V) above the 12 V ratings of the motor and the Nano's VIN | Measured 24 Nov. PWM keeps the motor's average voltage at ≈ 7.7 V (Open) and ≈ 3.6 V (Obstacle); stall stop after 0.5 s; the TB6612FNG margin to its 13.5 V limit is 0.45 V; charge only as 3S HV; measure the pack before the first run ([schemes §4.4](schemes/README.md#44-fully-charged-battery-1305-v-against-the-12-v-ratings)) |
-| Servo peaks on the shared 5 V rail reach the TOF sensors | **470 µF / 16 V electrolytic capacitor on the servo header** (journal §17.7, Problem 69): before it, the servo caused motor cuts, false encoder pulses, a lost gyro and Nano resets; with it, `servo_noise_test` gave 0 errors at full steering with the motor on, twice (15 Nov). Servo stall ≈ 1.27 A (calculated from 3.3 Ω), rail peak ≈ 1.67 A of 3 A. Since 17 Nov the four TOF run on the 5 V rail with no noise in the runs |
+| Servo peaks on the shared 5 V rail reach the ToF sensors | **470 µF / 16 V electrolytic capacitor on the servo header** (journal §17.7, Problem 69): before it, the servo caused motor cuts, false encoder pulses, a lost gyro and Nano resets; with it, `servo_noise_test` gave 0 errors at full steering with the motor on, twice (15 Nov). Servo stall ≈ 1.27 A (calculated from 3.3 Ω), rail peak ≈ 1.67 A of 3 A. Since 17 Nov the four ToF run on the 5 V rail with no noise in the runs |
 | Servo held at a mechanical stop burns the bridge or winding (stall ≈ 1.27 A, ≈ 6 W of heat) | Do not hold a stop for more than a moment. The code limit on the left (5) is 5 units beyond the measured stop (10): re-check with `servo_test`; no stall timeout in the servo code yet ([schemes/datasheets/MG90_stall_current_measurement.md](schemes/datasheets/MG90_stall_current_measurement.md)) |
 | Camera 3.3 V TX into the Nano RX | No divider: 3.3 V is read as HIGH by the ATmega328P at 5 V; the link is one-way (the Nano TX is not connected to the camera; `NANO_RX_PIN = -1` in the camera sketch) |
 | Servo blocked by the steering mechanism | Rack and pinion with low friction; limits measured with 2–3° margin. A blocked servo draws ≈ 1.27 A (calculated, [schemes/datasheets/MG90_stall_current_measurement.md](schemes/datasheets/MG90_stall_current_measurement.md)) |
@@ -944,7 +983,7 @@ Every design choice in this repository answers one of these limits. The numbers 
 | Lighting at the venue differs from home | Colour thresholds re-tuned on site with the camera viewer in minutes |
 | Camera sees objects outside the field | Search only a horizontal band of the image |
 | Steering not centred after a mechanical change | Re-run `servo_test` after any change to the steering |
-| Side TOF cannot see the black wall (journal Problem 46) | Sensors straight at ~5 cm, ROI 16 × 8; re-test with a tape measure after any change to the sensor mounts. The code checks distance only (no range status): check the readings on the track |
+| Side ToF cannot see the black wall (journal Problem 46) | Sensors straight at ~5 cm, ROI 16 × 8; re-test with a tape measure after any change to the sensor mounts. The code checks distance only (no range status): check the readings on the track |
 | Wrong turn side at the first corner | Decision on the first jump of the first side (Open); no undo or front/back check in the current code (§3.1, §8.5) |
 | Gyro error accumulates over 12 turns | `GYRO_SCALE` 1.007 plus the wall term on every straight (`K_LAT`, `KI_LAT`, up to ±12°); the October wall re-alignment is not in the current code. Yaw per corner still to check (§9.9, step 7) |
 | The camera sees the floor lines only within ~16–23 cm (low camera) | The line is used only as a corner event (rising edge of the locked colour); the turn point comes from the front ToF at 40 cm; all lines ignored for 6 s after a corner; without a front ToF the turn starts 0.75 s after the line |
@@ -966,8 +1005,8 @@ Every number below is the value in the competition code (`open_challenge`, `obst
 
 | Setting | Value | Why this value | Evidence |
 |---|---|---|---|
-| Side TOF angle | **0°** (facing the wall) | At 30° the black wall reflects the laser away: a wall at 30 cm read ~198 cm. Straight: 32.0 cm, 30/30 valid | Journal §12.3 |
-| Side TOF height | ~**5 cm** (centre) | Half of the 10 cm wall. With a 16×8 cone (≈ ±7° vertical) the beam at 50 cm covers ≈ −1 to +11 cm: almost all on the wall, little floor, nothing over the top | Journal §12.4, rule 13.3 (100 mm walls) |
+| Side ToF angle | **0°** (facing the wall) | At 30° the black wall reflects the laser away: a wall at 30 cm read ~198 cm. Straight: 32.0 cm, 30/30 valid | Journal §12.3 |
+| Side ToF height | ~**5 cm** (centre) | Half of the 10 cm wall. With a 16×8 cone (≈ ±7° vertical) the beam at 50 cm covers ≈ −1 to +11 cm: almost all on the wall, little floor, nothing over the top | Journal §12.4, rule 13.3 (100 mm walls) |
 | ROI | **16 × 8** | Wide and low: measured 38.1 cm at 40 cm (30/30). 16×16 reads short (floor in the cone), 1×6 is invalid even on white | Journal §12.4 |
 | Timing budget | **50 ms**, continuous (20 readings per second), Long mode | 33 ms gave invalid readings with narrow ROIs; more time = more light but fewer readings per second. At 0.6 m/s the car moves 3 cm between two readings | Journal §12.2–12.4, code |
 | Readings used | any distance: 0 or ≥ 4000 mm = no wall; the range-status flag is not checked (code) | "Signal fail" gave believable but wrong numbers in the October tests (63 cm at 30 cm, 65.5 cm at 80 cm) | Journal §12.3–12.4 |
@@ -1010,27 +1049,29 @@ The journal shows the design as a chain of decisions, each one changing the cons
 | Sensor angle → data → strategy | A side sensor at 30° read about 198 cm for a 30 cm wall, so the decisions built on that data were wrong (journal §12.1–12.3) | Sensors are straight at about 5 cm with ROI 16 × 8. Beyond about 45 cm the black wall gives no valid reading, so the code reacts to jumps against the learned wall distance, not to absolute distance (§8.0) |
 | Mechanics → servo → code | Ackermann friction destroyed three servos (Problems 29 and 33) | Parallel rack and pinion. Every steering constant (centre 85, limits 5 and 165) depends on this mechanism, so a change to the mount means measuring the centre again (§10.3) |
 | Encoder → odometry → map | 19.6 ticks per cm made the pillar map 23 % short (Problem 54). The constant was measured again and changed twice | The code uses 9.27 ticks per cm, measured on 21 Nov with the motor running. The same odometry drives the pillar map, the lane logic of the Obstacle program and the final stop of the Open program, so one calibration error reaches all three |
-| Power → sensors and servo | The TOF sensors and the servo share the 5 V buck rail. The TOF supply was moved back to 5 V on 17 Nov (Problem 67) | A voltage drop under servo load can show up as wrong distances, not as an error. The 470 µF servo capacitor removed the noise (§10.3); the servo stall is now calculated at ≈ 1.27 A, twice the earlier 650 mA |
-| Failures → schedule → what was tested | A dead N20 motor (Problem 63), a swapped TOF (Problem 64) and a damaged camera board (Problem 65) between 29 Oct and 20 Nov (journal §17) | The Open program was restarted and its three-lap run is recorded on 22 Nov. The Obstacle program was consolidated on 23 Nov; the team reports it works on the car and the video is recorded, but its lap times are not yet logged (journal §20.5) |
+| Power → sensors and servo | The ToF sensors and the servo share the 5 V buck rail. The ToF supply was moved back to 5 V on 17 Nov (Problem 67) | A voltage drop under servo load can show up as wrong distances, not as an error. The 470 µF servo capacitor removed the noise (§10.3); the servo stall is now calculated at ≈ 1.27 A, twice the earlier 650 mA |
+| Failures → schedule → what was tested | A dead N20 motor (Problem 63), a swapped ToF (Problem 64) and a damaged camera board (Problem 65) between 29 Oct and 20 Nov (journal §17) | The Open program was restarted and its three-lap run is recorded on 22 Nov. The Obstacle program was consolidated on 23 Nov; the team reports it works on the car and the video is recorded, but its lap times are not yet logged (journal §20.5) |
 | Sudden reverse → gear → speed | A sudden reverse made a drive gear skip (Problem 34) | Open drives forward only. Obstacle reverses at PWM 70 with ramping, so it is slower by design (§8.0) |
 | Wrong speed estimate → risk list → priorities | A double-counted gear ratio made the car look too slow for the 3-minute round (corrected 24 Nov, §5.2) | Checking a calculation against a run that already happened (the 8 s safety stop never fired in 12 corners) caught it; the real limit is the sensors, so the speeds stay capped in software |
 
 ---
 
-## 11. Testing workflow and metrics
+<a id="11-testing-workflow-and-metrics"></a>
+
+## 11. Experimental Validation and Performance
 
 Every component is tested alone before it is joined to the rest:
 
-1. **Hardware tests** ([src/hardware-tests](src/hardware-tests)): one sketch per component (motor + encoder, steering servo, four TOF sensors + gyroscope), printing its readings to the Serial Monitor. Driving programs are then developed in [src/open-challenge](src/open-challenge) and [src/obstacle-challenge](src/obstacle-challenge).
+1. **Hardware tests** ([src/hardware-tests](src/hardware-tests)): one sketch per component (motor + encoder, steering servo, four ToF sensors + gyroscope), printing its readings to the Serial Monitor. Driving programs are then developed in [src/open-challenge](src/open-challenge) and [src/obstacle-challenge](src/obstacle-challenge).
 2. **Hand tests:** the car or its sensors are moved by hand to check the decision logic before the car drives itself. This let us develop the algorithm while the chassis was still being built.
-3. **Measured experiments** to choose parameters: TOF ROI and mounting angle with a tape measure and a control surface (journal §8.2 and Phase 10, [`tof_roi_budget_test`](https://github.com/henryalejandrorieraloza-sudo/WRO-2026-Future-Engineers-Journal/tree/06f5685ccd94ee9dd8e3f550c635fe16d0a5c412/src/hardware-tests/tof_roi_budget_test)), HSV thresholds in the [camera viewer](src/tools/camera_viewer/camera_viewer.html).
+3. **Measured experiments** to choose parameters: ToF ROI and mounting angle with a tape measure and a control surface (journal §8.2 and Phase 10, [`tof_roi_budget_test`](https://github.com/henryalejandrorieraloza-sudo/WRO-2026-Future-Engineers-Journal/tree/06f5685ccd94ee9dd8e3f550c635fe16d0a5c412/src/hardware-tests/tof_roi_budget_test)), HSV thresholds in the [camera viewer](src/tools/camera_viewer/camera_viewer.html).
 4. **Driving tests on realistic layouts** generated by Scenario Roulette with the official procedure.
 
 | Metric | How we measure it |
 |---|---|
 | Vision frame rate | fps printed by the camera board: **7 fps at 160 × 120** (`obstacle_camera_v3_2`, 4 Dec, Serial only); ~12.5 fps was measured at 320 × 240 with the earlier v3.1 pipeline; lower while streaming pictures to the PC |
 | Vision correctness | Pillar and floor-line masks drawn by the camera board on its own picture, checked by eye in the camera viewer (the earlier JavaScript comparison is in the history, §9.8) |
-| TOF quality | Reading vs tape-measure distance; valid readings out of 30; spread (p90 − p10) of repeated readings (`tof_roi_budget_test`) |
+| ToF quality | Reading vs tape-measure distance; valid readings out of 30; spread (p90 − p10) of repeated readings (`tof_roi_budget_test`) |
 | Turn accuracy | Heading error after each 90° turn |
 | Open Challenge score | Laps completed and official points, logged per attempt in Scenario Roulette |
 | Scenario generator correctness | 600 generated scenarios checked automatically, 0 rule violations (journal §7) |
@@ -1071,11 +1112,13 @@ Only measured values, each with its source. Values that are still calculated are
 | Scenario generator | 600 generated layouts checked automatically | 0 rule violations | Journal §7 |
 | Mass and size | Kitchen scale, ruler | 248 g; 17.5 × 9 × 6 cm | `docs/TESTS.md` |
 
-**Not yet measured (listed so nobody mistakes them for results):** the battery voltage of each of the six Open runs (the pack started fully charged but was not measured per run) and their commit (logged in `docs/TESTS.md`, journal §24.11, with round times of 24.21–25.19 s and 30 of 30 points each), the Obstacle round times and score table; the stall currents read in series with the multimeter (N20 and MG90 are calculated from the winding resistances, see §5.2 and [schemes/datasheets/MG90_stall_current_measurement.md](schemes/datasheets/MG90_stall_current_measurement.md)). The empty rows are in `docs/TESTS.md`.
+**Gaps in the test records.** We did not record individual battery voltages or firmware commit IDs for the six Open runs. We estimated N20 and MG90 stall currents from winding resistance. Direct current measurements remain outstanding. See [test records](docs/TESTS.md) and the [servo calculation](schemes/datasheets/MG90_stall_current_measurement.md).
 
 ---
 
-## 12. How to build, compile and upload
+<a id="12-how-to-build-compile-and-upload"></a>
+
+## 12. Build, Compilation and Upload Instructions
 
 ### 12.1 Hardware
 
@@ -1118,6 +1161,12 @@ If the upload stays at `Connecting...`: hold **BOOT**, press and release **RESET
 
 ### 12.5 Testing the camera: `camera_test` and the camera viewer
 
+| Camera configuration | Intended use |
+|---|---|
+| `camera_test`, 320 × 240 | Inspect images and masks in the browser viewer |
+| `obstacle_camera_v3_2`, 160 × 120, `STREAM_TO_PC = false` | Drive and read serial diagnostics |
+| Same firmware, `STREAM_TO_PC = true` | Transmit images for debugging. Check the viewer scale before measuring pixel distances. |
+
 **Camera viewer** (the page we use to test the camera): upload [`camera_test`](src/hardware-tests/camera_test) (the vision code of the **v3.1** camera sketch, 320 × 240; the driving camera [`obstacle_camera_v3_2`](src/obstacle-challenge/obstacle_camera_v3_2) uses 160 × 120) to the camera board with `STREAM_TO_PC = true`, close the Serial Monitor, open [`camera_viewer.html`](src/tools/camera_viewer/camera_viewer.html) in **Chrome or Edge** (Web Serial is needed), press **Connect camera** and choose the camera port. It shows the picture, the pillar mask, the orange / blue line mask, the rows the car ignores, the status of each floor line, and the RGB / HSV of the pixel under the mouse. Set `STREAM_TO_PC = false` again before driving.
 
 The page is drawn for 320 × 240 pictures, so it is used with `camera_test`. To check the driving camera `obstacle_camera_v3_2` (160 × 120), keep `STREAM_TO_PC = false` and read its status lines on the Serial Monitor: fps, each line's accept / reject reason and the H, S, V of the two probe boxes.
@@ -1126,9 +1175,11 @@ The *IGNORED top* slider of the page only moves the drawn line (the sketch keeps
 
 ---
 
-## 13. Current status and next steps
+<a id="13-current-status-and-next-steps"></a>
 
-Status on 24 Nov 2026. "Validated" means tested on the car with a result recorded in the journal; "team report" means the team saw it work but the numbers are not logged yet.
+## 13. Current Status and Future Development
+
+**Updated 4 December 2026.** The driving results below refer to the November tests. "Validated" means tested on the car with a result recorded in the journal; "team report" means the team saw it work but the numbers are not logged yet.
 
 | Part | Status |
 |---|---|
@@ -1137,13 +1188,18 @@ Status on 24 Nov 2026. "Validated" means tested on the car with a result recorde
 | Sensors: 4 × ToF (unique addresses), BMI160 (own driver), encoder | Done — hardware tests in `src/hardware-tests`; side ToF straight at ~5 cm with ROI 16 × 8 (§6.3) |
 | Steering calibration | Done 21 Nov — centre 85; ±40° took 75 units to the left and 85 to the right, so `open_challenge` uses 85 ± 80 = limits 5 / 165 (PR #39, 24 Nov), and the Obstacle code uses the same 5 / 165 (aligned on 24 Nov 2026). **Open check:** the two sides are not symmetric (75 against 85); the heading integral absorbs the difference, but re-measure with the wheels straight (`docs/TESTS.md`) |
 | **Open Challenge** (`open_challenge`) | **Validated** — 3 laps, 12 corners, stop in the starting section on the first attempt (22 Nov, journal §19.2); video recorded. Six more runs on 24 Nov, three ccw and three cw from different start sections, all with three laps, no wall touch, no repair and a correct stop: 30 of 30 points, round time 24.21–25.19 s (`docs/TESTS.md`, journal §24.11). To do: measure the battery before each run from now on, record the commit, and log runs with 1000 mm corridors |
-| **Obstacle Challenge** (`obstacle_challenge` + `obstacle_camera_v3_2`) | **Validated on the car** — three runs logged in `docs/TESTS.md`: 3 laps, correct stop in the starting section, started in the parking lot, no pillar moved, no repair; 47 of 62 points each (round times 1:40, 1:41 and 2:00). Video recorded on 23 Nov (that day's code). To do: more runs and the 160 × 120 frame rate |
+| **Obstacle Challenge** (`obstacle_challenge` + `obstacle_camera_v3_2`) | **Validated on the car** — three runs logged in `docs/TESTS.md`: 3 laps, correct stop in the starting section, started in the parking lot, no pillar moved, no repair; 47 of 62 points each (round times 1:40, 1:41 and 2:00). Video recorded on 23 Nov (that day's code). The camera achieved 7 FPS at 160 × 120 on 4 December. Additional course layouts remain to be tested |
 | Parking exit (first stage of `obstacle_challenge`) | Started by START; runs 1–3 started from the lot. `PARK_REVERSE_TICKS` = 1200, confirmed on the car |
 | Parking at the end of the round | **Not finished — not programmed yet.** The camera separates the magenta walls but does not send them yet (§9.7) |
 | Camera viewer page | Done — used to set up the new camera board on 19 Nov (journal §17.5) |
 | Documentation | Reviewed against the code and the rubric on 24 Nov (CHANGELOG v1.9.19 and v1.9.20, journal §24–§25) |
 
-**Next steps, in order of points at risk:** (1) the Obstacle table keeps the 3 logged runs (decided 24 Nov; the Open table has 6); (2) time 1 m at `RUN_PWM 150` and 255; (3) log the parking runs in `docs/TESTS.md`; (4) send the magenta walls to the Nano and design the final parking.
+### Next steps
+
+1. Send magenta wall positions to the Nano and implement final parallel parking.
+2. Log parking attempts and obstacle runs under different lighting and pillar layouts.
+3. Record battery voltage and firmware commit before each run.
+4. Profile the camera pipeline and recheck steering symmetry.
 
 <details>
 <summary>Earlier milestones (October, now in the git history)</summary>
@@ -1160,7 +1216,9 @@ Status on 24 Nov 2026. "Validated" means tested on the car with a result recorde
 
 ---
 
-## 14. Versions and release notes
+<a id="14-versions-and-release-notes"></a>
+
+## 14. Version History
 
 See [CHANGELOG.md](CHANGELOG.md) for the history of the repository and the car. Versions tagged on GitHub: [v1.9.16](https://github.com/henryalejandrorieraloza-sudo/WRO-2026-Future-Engineers-Journal/releases/tag/v1.9.16) (`bf83835`) and [v1.9.17](https://github.com/henryalejandrorieraloza-sudo/WRO-2026-Future-Engineers-Journal/releases/tag/v1.9.17) (`698cf5d`). Tags and release notes for v1.9.18 to v1.9.35 were added on 24 Nov 2026. Each tag points to the commit that first added that version to [CHANGELOG.md](CHANGELOG.md).
 
@@ -1170,7 +1228,7 @@ International Final: **8 December 2026, San Juan, Puerto Rico** (date confirmed 
 
 | Requirement (rule 7) | Deadline | Status |
 |---|---|---|
-| First commit with ≥ 1/5 of the final code | ≤ 8 Oct 2026 | Pending confirmation: `814ddcf` (4 Oct, 33.4 % of the code at `c1fa640`). The first commit in the history, `f3a9770`, contains no code. Details in [docs/COMMITS.md](docs/COMMITS.md). The organisers should confirm this reading of the rule |
+| First commit with ≥ 1/5 of the final code | ≤ 8 Oct 2026 | Our calculation gives 110,854 bytes for `814ddcf` (4 Oct), or 33.4% of the code at `c1fa640`. The first commit in the history, `f3a9770`, contains no code. Details in [docs/COMMITS.md](docs/COMMITS.md). The organisers should confirm this reading of the rule |
 | Second commit | ≤ 8 Nov 2026 | Met by `06f5685` (5 Nov) |
 | Link to the repository sent to the organisers | ≤ 17 Nov 2026 (exact date announced by the organisers) | **Met:** sent before 17 Nov 2026 by the team's coach to the organiser in Ecuador (sent on 7 Nov 2026). Receipt confirmed by the organisers (journal §22.1). |
 | Third commit — **used for scoring**: all important information must be in the repository | ≤ 24 Nov 2026 | Final programs, AI disclosure (§15), commit history, checklist, test log and journal committed on 23 Nov; the documentation review v1.9.19 and the readability pass v1.9.20 (no code logic changed) are committed on 24 Nov, inside the deadline once it is merged into `main` that day. Measured values added later may not be scored |
@@ -1187,7 +1245,9 @@ International Final: **8 December 2026, San Juan, Puerto Rico** (date confirmed 
 
 ---
 
-## 15. Use of AI tools
+<a id="15-use-of-ai-tools"></a>
+
+## 15. AI-Assisted Development
 
 Claude, an AI model made by Anthropic, helped with this project. Its main work was on the repository: making commits, organising files, writing and reviewing documentation, and checking documents against the code. It also helped write part of the code and the tests.
 
