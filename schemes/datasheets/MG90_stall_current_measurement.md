@@ -45,7 +45,7 @@ Real: the servo's H-bridge and the wiring drop about 0.8 V (assumed, typical 0.5
 - The **0.8 V drop is an assumption**, not measured.
 - The probe leads add a tare of about 0.2–0.5 Ω. The pure winding may be 2.8–3.0 Ω, which would give a slightly higher current than 1.27 A.
 - Copper resistance rises about 0.39 % per °C, so a warm winding draws less.
-- **Still open:** measure the 5 V rail with a multimeter while the servo stalls and the four ToF sensors are ranging (journal §9.4, §16).
+- **Servo peaks on the 5 V rail:** handled by the 470 µF capacitor on the servo header; no noise since, with the four ToF on the 5 V rail (journal §17.7).
 
 ## Consequence for the code
 

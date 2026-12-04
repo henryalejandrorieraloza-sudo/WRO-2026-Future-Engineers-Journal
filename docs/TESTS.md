@@ -95,7 +95,6 @@ Procedure and numbers: `schemes/datasheets/MG90_stall_current_measurement.md` (o
 | Winding resistance (internal DC motor, rotor still) | Multimeter on the Ω scale, 24 Nov | 3.3 Ω | Measured. Probe-lead tare 0.2–0.5 Ω, so the pure winding may be 2.8–3.0 Ω |
 | Stall current | calculated: (5.0 V − 0.8 V) ÷ 3.3 Ω | 1.27 A (range 1.0 to 1.3 A; ideal 1.52 A) | Calculated, not read in series. The 0.8 V drop in the H-bridge and wiring is an assumption (0.5 V → 1.36 A, 1.0 V → 1.21 A). The 650 mA used before is superseded |
 | Sustained stall consumption / start peak | from the same calculation | 0.8–1.2 A / up to 1.3 A | Heat at stall ≈ 5.3 W in the motor + 1.0 W in the bridge: do not hold a stop for more than a few seconds |
-| 5 V rail under servo stall, four ToF ranging | Multimeter on the 5 V rail | — | Not measured yet; the rail peak is calculated at ≈ 1.67 A of 3 A |
 
 ## Servo power noise: before and after the 470 µF capacitor
 

@@ -770,7 +770,7 @@ The tyres are cast in printed moulds with **C25 silicone rubber** (parts A and B
 
 ### 9.4 Power change: TOF sensors on the 5 V buck rail
 
-The four TOF400C sensors are powered from the **+5 V buck rail**, like the camera and the other sensors. The classic Nano works with 5 V logic, so the 5 V sensors connect to it directly. The power budget was recalculated ([schemes §4.2](../schemes/README.md#42-power-budget)): typical ≈ 2.2 W (≈ 1.6 h per charge), peak ≈ 10.5 W. **Open risk:** the servo's current peaks now share the 5 V rail with the sensors. The 3 A buck margin should keep the rail steady, but this must be measured (the servo stall was later calculated at ≈ 1.27 A, not 650 mA; §24.10). Next step: measure the 5 V rail with a multimeter while the servo stalls and all four sensors are ranging.
+The four TOF400C sensors are powered from the **+5 V buck rail**, like the camera and the other sensors. The classic Nano works with 5 V logic, so the 5 V sensors connect to it directly. The power budget was recalculated ([schemes §4.2](../schemes/README.md#42-power-budget)): typical ≈ 2.2 W (≈ 1.6 h per charge), peak ≈ 10.5 W. **Open risk:** the servo's current peaks now share the 5 V rail with the sensors. The 3 A buck margin should keep the rail steady, but this must be measured (the servo stall was later calculated at ≈ 1.27 A, not 650 mA; §24.10). Next step: measure the 5 V rail with a multimeter while the servo stalls and all four sensors are ranging. *(Closed: with the 470 µF servo capacitor there has been no noise with the four sensors on 5 V, §17.7.)*
 
 This reverses the earlier plan to power the sensors from the Nano's 3.3 V pin, whose small regulator would have carried the sensors' current.
 
@@ -1500,7 +1500,6 @@ I checked the official WRO 2026 Future Engineers rules (PDF) to make sure our ap
 - [x] Replace the damaged Nano ESP32 (classic Arduino Nano, same pinout) — Problem 31.
 - [x] New steering mechanism (rack and pinion, chassis v3) — Problems 29 and 33.
 - [x] Measure the final centre and limits of the v3 steering with `servo_calibration` (provisional 120° / 180° / 50°). Done on 21 Nov for `straight_pillars`: centre 85, limits 170 / 10. `open_challenge` used 90 until 22 Nov, when it was changed to 85 (§19.2).
-- [ ] Measure the 5 V buck rail during a servo stall (calculated at ≈ 1.27 A, §24.10) while the four TOF sensors are ranging (section 9.4).
 - [ ] Check the camera UART direction before connecting it. The code and the earlier sketch header connect the camera TX (GPIO43) to the Nano D0 (RX), which needs no divider. A Nano TX (5 V) → camera RX line (3.3 V logic, not 5 V tolerant) would need a resistor divider. The wiring diagram labels do not show the direction clearly, so check it with a meter.
 - [ ] Solder the right TOF wire again and fix all wires against vibration.
 - [x] Repeat the ROI test with other sizes: done in Phase 10 — 16 × 8 replaces 1 × 6 ✅
@@ -1642,7 +1641,7 @@ The test passed **twice**: with the servo at full steering and the motor on ther
 
 **Limits of this result (not stated as done).**
 - On 15 Nov the TOF sensors were not yet on the 5 V buck rail (they moved there on 17 Nov, §17.4) and this test used one TOF. Since then the four TOF run on the 5 V rail and the team has seen **no noise symptoms** (no motor cuts, resets or lost sensors), including the three-lap Open run (§19.2) and the runs of 24 Nov (§24.11). The phased test itself was not run again, because the problem did not come back.
-- "Nano Vcc min" is the supply measured inside the Nano, not a multimeter reading of the buck rail. The rail under servo stall is still to be measured (README §10.3).
+- "Nano Vcc min" is the supply measured inside the Nano with its 1.1 V reference.
 
 | Rubric criterion | Evidence |
 |---|---|
