@@ -1491,6 +1491,7 @@ I checked the official WRO 2026 Future Engineers rules (PDF) to make sure our ap
 | 66 | Smoke after changing the motor and uploading code (the Nano did not answer the programmer) | Rule: no battery until the board is checked for shorts; motors, encoder and gyro tested again on 5 Nov. Component that burned: still to identify (§17.3) | ❓ cause |
 | 67 | Right TOF reads ~27 cm almost fixed; left TOF reads ~18 % too far | TOF supply moved back to 5 V on 17 Nov; front and rear TOF kept off in the Open program; to re-check (§17.4) | 🔄 |
 | 68 | New camera: green-yellow tint, floor over-exposed, picture rotated | Step-by-step colour set-up and new thresholds measured on 19 Nov (§17.5) | ✅ |
+| 69 | Motor cuts, false encoder pulses, gyro lost and Nano resets when the servo moved | 470 µF capacitor on the servo header; proved with `servo_noise_test` (all counters 0, twice, 15 Nov); to repeat with the four TOF on the 5 V rail (§17.7) | ✅ |
 
 ---
 
@@ -1596,6 +1597,59 @@ The measurements under the greenish light of 19 Nov: orange line H 64–75, S 95
 | Systems thinking | A failure in one subsystem (motor, TOF, camera) changed what the others can assume; the lessons are a spare camera board and a short check before the battery is connected again |
 | Iteration with data | Measured valid-reading rates, motor voltages step by step, HSV tables of the new camera |
 | Honesty | Two causes (the 4 Nov smoke, the 18 % TOF error) are written as *not yet known* instead of being guessed |
+
+
+### 17.7 10–15 November: the servo was resetting the car, and a 470 µF capacitor fixed it
+
+*(Written into the journal on 4 December; the work and the tests are from 10–15 November and were left out by mistake.)*
+
+**The symptom.** In the first laps the car sometimes did strange things: the rear motor stopped for a moment, the encoder count jumped, the gyroscope stopped answering and, a few times, the Nano restarted in the middle of a run (a new `BOOT` line in the Serial Monitor). It did not happen in every run, so the cause was not obvious (Problem 69).
+
+**The method: one part at a time.** Instead of guessing, I wrote test sketches that run in **phases**; each phase switches on one more part (motor, servo) and the sketch prints a **summary table** at the end. Phase 0 (everything off) is the reference: if a counter rises only while one part runs, that part is the cause. The counters: encoder cuts and wrong-direction counts, gyro read errors, BMI160 chip failures (chip ID `0xD1` or power mode in register `0x03`), I²C timeouts (`Wire.setWireTimeout(25000, true)`), bad TOF readings, and the **Nano's own supply voltage** measured inside the chip with its 1.1 V reference.
+
+**First test, everything connected (10 Nov, rear wheels in the air):**
+
+| Phase | Right TOF reads / bad | I²C timeouts | Gyro errors | Chip failures | Max enc/s |
+|---|---|---|---|---|---|
+| 0 Base, all off | 54 / 0 | 0 | 0 | 0 | 0 |
+| 1 Motor 150 | 53 / **49** | **17** | **5344** | **31** | 4760 |
+| 2 Motor 220 | 7 / 7 | 0 | 3497 | 20 | 630 |
+| 3 Start / stop | 6 / 6 | 2 | 4102 | 24 | 530 |
+| 4 Servo only | 0 / 0 | 0 | 3563 | 20 | 0 |
+| 5 Motor + servo | 0 / 0 | 0 | 4269 | 24 | 0 |
+| 6 End, all off | 0 / 0 | 0 | 3558 | 20 | 0 |
+
+When the motor started (with the servo powered and holding the centre) the I²C bus failed: the right TOF lost almost every reading and the BMI160 was lost and never came back. The 4760 enc/s is impossible for this motor (about 2050 at PWM 150): it was **noise counted as encoder pulses**.
+
+**Second step, servo unplugged.** Two smaller sketches (motor + gyro; motor that stops when the car is turned 25° by hand, plus the left TOF) ran with the servo unplugged: about 2050 enc/s, no cuts, no gyro errors, correct TOF readings. **The motor alone was not the problem: the servo was.**
+
+**Why.** The MG90 draws current peaks every time it starts to move (we now calculate up to ≈ 1.27 A at stall, §24.10). It shares the 5 V supply with the sensors and the logic, so each peak makes the voltage drop for a moment: the Nano can reset (brown-out), the sensors restart, the I²C bus gets stuck, and the fast changes are picked up by the encoder wires as false pulses.
+
+**The fix.** A **470 µF / 16 V electrolytic capacitor** soldered directly on the SERVO header of the PCB (pads `GND`, `5V`, `D9`): long leg (+) to `5V`, striped side (−) to `GND`. It supplies the servo's current peaks locally, so the supply of the rest of the car no longer drops. It has to be **as close to the servo connector as possible**; placed far away, the wires between the servo and the capacitor still carry the peaks. It is drawn in the [wiring diagram](../schemes/wiring_diagram.png).
+
+**Third test, servo moving and motor on (15 Nov),** with [`servo_noise_test`](../src/hardware-tests/servo_noise_test/servo_noise_test.ino): the servo moves as on the track, small corrections (105 ↔ 135) and full steering (55 ↔ 175, the worst case):
+
+| Phase | enc/s | Cuts | Wrong | Gyro err / chip / restarts / frozen | TOF bad / restarts | Longest TOF gap (ms) | Nano Vcc min (mV) |
+|---|---|---|---|---|---|---|---|
+| 0 Base | 0 | 0 | 0 | 0 / 0 / 0 / 0 | 0 / 0 | — | 4979 |
+| 1 Motor | 2054 | 0 | 0 | 0 / 0 / 0 / 0 | 0 / 0 | 97 | 4979 |
+| 2 Small steering | 2055 | 0 | 0 | 0 / 0 / 0 / 0 | 0 / 0 | 97 | 4979 |
+| 3 Full steering | 2033 | 0 | 0 | 0 / 0 / 0 / 0 | 0 / 0 | 96 | 4979 |
+| 4 Servo only | 0 | 0 | 0 | 0 / 0 / 0 / 0 | 0 / 0 | 95 | 4979 |
+| 5 End | 0 | 0 | 0 | 0 / 0 / 0 / 0 | 0 / 0 | 96 | 4979 |
+
+The test passed **twice**: with the servo at full steering and the motor on there were no motor cuts, no false encoder pulses, no gyro or TOF errors, no reset, and the Nano's supply never went below **4.98 V**.
+
+**Limits of this result (not stated as done).**
+- On 15 Nov the TOF sensors were not yet on the 5 V buck rail (they moved there on 17 Nov, §17.4), and this test used one TOF. The test has **not been repeated** with the four TOF on the 5 V rail.
+- "Nano Vcc min" is the supply measured inside the Nano, not a multimeter reading of the buck rail. The rail under servo stall is still to be measured (README §10.3).
+- The steering angles in the sketch (centre 120, 55–175) belong to the mechanism of 15 Nov; the current car uses other values (`servo_test`).
+
+| Rubric criterion | Evidence |
+|---|---|
+| Power and sensors | A real power problem found with measurements and fixed with one part, with before / after tables |
+| Systems thinking | One subsystem (steering) disturbed the others (drive, sensors, logic) through the shared supply |
+| Iteration with data | The cause was isolated by changing one thing at a time (servo connected vs unplugged) |
 
 ## 18. Phase 13 — 21 November: gyro calibration, the dodge-crash fix, and stopping on the floor line
 

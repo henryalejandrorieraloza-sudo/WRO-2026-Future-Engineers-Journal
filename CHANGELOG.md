@@ -4,6 +4,13 @@ Versions of the car and of this repository. Dates are in 2026.
 
 _v1.9.18 groups the documentation work of 23 November (night, evening and day). v1.9.19 (24 November) is the documentation review before the scoring deadline; v1.9.20 (same day) makes the README easier to read._
 
+## v1.9.43 — 4 December · The 470 µF servo capacitor documented
+
+- The capacitor was fitted and tested on 10–15 November but never written into the repository. Added now: journal **§17.7** (symptom, phased tests, cause, fix, before / after tables, limits of the result) and **Problem 69**.
+- README §6.1 and §10.3, `schemes/README.md` (BOM, power budget, failure points) and `docs/TESTS.md` now describe the capacitor and its test.
+- Added `src/hardware-tests/servo_noise_test`, the sketch that proved it.
+- Still open: repeat the test with the four TOF on the 5 V rail, and measure the rail with a multimeter under servo stall.
+
 ## v1.9.42 — 4 December · Updated wiring diagram and printed iterations photo
 
 - `schemes/wiring_diagram.png` replaced by the final wiring diagram (every connection drawn over the real PCB layout).

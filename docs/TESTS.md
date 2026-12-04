@@ -97,6 +97,17 @@ Procedure and numbers: `schemes/datasheets/MG90_stall_current_measurement.md` (o
 | Sustained stall consumption / start peak | from the same calculation | 0.8–1.2 A / up to 1.3 A | Heat at stall ≈ 5.3 W in the motor + 1.0 W in the bridge: do not hold a stop for more than a few seconds |
 | 5 V rail under servo stall, four ToF ranging | Multimeter on the 5 V rail | — | Not measured yet; the rail peak is calculated at ≈ 1.67 A of 3 A |
 
+## Servo power noise: before and after the 470 µF capacitor
+
+Sketch: [`servo_noise_test`](../src/hardware-tests/servo_noise_test) (journal §17.7, Problem 69). Rear wheels in the air, motor at PWM 150.
+
+| Test | Date | Result |
+| --- | --- | --- |
+| Everything connected, no capacitor | 10 Nov | With the motor on: 49 of 53 right-TOF readings bad, 17 I²C timeouts, 5344 gyro errors, 31 BMI160 chip failures, false encoder pulses (4760 enc/s; the real speed is ≈ 2050) |
+| Same parts, servo unplugged | 10–15 Nov | ≈ 2050 enc/s, no cuts, no gyro errors, correct TOF readings |
+| 470 µF capacitor on the servo header, servo at full steering, motor on | 15 Nov | 0 cuts, 0 false pulses, 0 gyro / TOF errors, no reset; Nano supply ≥ 4.98 V. Passed twice |
+| Same, with the four TOF on the 5 V rail (moved there 17 Nov) | — | Not repeated yet |
+
 ## Car geometry and mass
 
 | Measure | Method | Value | Notes |
