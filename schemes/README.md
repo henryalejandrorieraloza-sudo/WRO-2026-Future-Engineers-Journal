@@ -43,7 +43,7 @@ The complete parts list with sources, quantities bought, what was used and costs
 
 <div align="center">
   <img src="schematic.png" alt="Electrical schematic (EasyEDA)" width="800">
-  <br><em>Schematic drawn in EasyEDA, the same tool as the PCB: classic Arduino Nano, steering servo, 4 × TOF400C, BMI160, ESP32-S3-CAM, TB6612FNG and the buck converter. The servo block is labelled SG90; the car uses the MG90, which has the same three pins. The 470 µF servo capacitor is drawn in the wiring diagram (section 3).</em>
+  <br><em>Schematic drawn in EasyEDA, the same tool as the PCB: classic Arduino Nano, MG90 steering servo, 4 × TOF400C, BMI160, ESP32-S3-CAM, TB6612FNG and the buck converter. The schematic shows the PCB only: the 470 µF / 16 V servo capacitor is not part of the board, it is soldered directly on the 5V and GND pins of the servo header (+ to 5V, − to GND). It is drawn in the wiring diagram (section 3).</em>
 </div>
 
 Conventions: coloured lines are real wires between the parts shown; pins with the same net name (+5 V, GND, VBAT, SDA, SCL) are connected through the net label instead of a long wire.
