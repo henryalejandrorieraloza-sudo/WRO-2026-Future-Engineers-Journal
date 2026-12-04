@@ -66,8 +66,8 @@ Procedure: see `schemes/datasheets/N20_12V_1000RPM_specs.md`, "Measurements to t
 | Gear ratio inside the N20 (motor shaft against output shaft) | counted by hand by the team's mechanic, reported 24 Nov 2026 | **17 : 1** | Measured. Matches the encoder: 119.4 ticks per wheel turn (calculated: π × 41 mm × 9.27 ticks/cm) ÷ 7 pulses per motor turn ≈ 17. The 1000 rpm rating is already the output speed after this gearbox |
 | Winding resistance (rotor still, motor disconnected) | Multimeter on the Ω scale, probes on the motor terminals, room temperature, 24 Nov | 11.7 Ω | Measured. Full procedure: `schemes/datasheets/N20_stall_current_measurement.md` |
 | Stall current (peak) | calculated: 12 V ÷ 11.7 Ω | 1.03 A (range 0.95 to 1.20 A) | Calculated from the measured resistance, not read in series. The 0.7 A of the datasheet of the same family is no longer used. A reading in series (wheel held < 0.5 s) is still optional |
-| Speed over 1 m at `RUN_PWM 150` | calculated upper bound, no load: 1000 rpm × 12.9 cm × 150/255 ≈ 1.26 m/s | ≥ 0.8 s | Not measured. Stopwatch test still to do. **Correction (24 Nov):** the earlier 12.6 cm/s (13.5 s) divided by the gearbox ratio twice (README §5.2). The 22 Nov 3-lap run, with the 8 s no-corner stop active, already shows the car is much faster than 12.6 cm/s |
-| Speed over 1 m at `RUN_PWM 255` | calculated upper bound, no load: 1000 rpm × 12.9 cm ≈ 2.15 m/s | ≥ 0.47 s | Not measured. Stopwatch test still to do (corrected 24 Nov, see the row above) |
+| Speed over 1 m at `RUN_PWM 150` | stopwatch over a taped 1 m, on the floor, 4 Dec | **0.96 m/s** (≈ 1.04 s) | Measured by the team. Calculated no-load upper bound: 1000 rpm × 12.9 cm × 150/255 ≈ 1.26 m/s; the car reaches ≈ 76 % of it under load. **Correction (24 Nov):** the earlier 12.6 cm/s divided by the gearbox ratio twice (README §5.2) |
+| Speed over 1 m at `RUN_PWM 255` | calculated upper bound, no load: 1000 rpm × 12.9 cm ≈ 2.15 m/s | — | Not timed: no program drives at PWM 255 (Open 150, Obstacle 70) |
 | Torque check (ramp or spring scale) | datasheet, same family (not measured). That table assumes 1 : 30, which does not match our 17 : 1 | 0.43 kg·cm stall (≈ 42 mN·m) | Not valid for our motor until re-checked with 17 : 1. Ramp or spring scale still to do |
 | Reverse ticks to leave the parking space | confirmed by the team on the car, 24 Nov 2026 | 1200 ticks | `PARK_REVERSE_TICKS` in `obstacle_challenge.ino` = 1200. The 597 ticks calculated from five wheel turns (5 × π × 4.1 cm × 9.27 ticks/cm) is not used |
 
@@ -127,7 +127,6 @@ Sketch: [`servo_noise_test`](../src/hardware-tests/servo_noise_test) (journal §
 
 | Test | Method | Value | Notes |
 | --- | --- | --- | --- |
-| Drift at rest, 60 s | `src/hardware-tests/tof_and_gyro_test` | — (°/min) | Car still on the floor |
 | Heading error after one 90° turn, in motion | Turn with the PD gyro while driving (`turn_measure_moving`), 6 runs | 89.3 to 90.3 ° | Source: notes of 28 Oct. The sketch is in the repository: `src/hardware-tests/turn_measure_moving/` (version of 28 Oct). Its constants were `YAW_SCALE` 1.00, `TICKS_PER_CM` 15.1 and steering centre 120, so these runs are not the error of the current code (see its README). The 10 hand turns each way with `gyro_90_test` are still to be done |
 | Heading error after 12 turns | 12 × per-turn error range (−0.7° to +0.3°) | −8.4° to +3.6° (worst case) | Not measured. Run `open_challenge` and measure the final heading. Also record the run in the Open Challenge table |
 | Yaw of a hand-turned 90° (`gyro_90_test`) | Turn the car exactly 90° by hand | 85° printed, giving `YAW_SCALE` 1.06 | Old value, used only by the earlier `straight_pillars.ino`. Decision (23 Nov): `GYRO_SCALE` 1.007 is the value of `open_challenge` and `obstacle_challenge` |
@@ -136,7 +135,7 @@ Sketch: [`servo_noise_test`](../src/hardware-tests/servo_noise_test) (journal §
 
 | Test | Resolution | Lighting | Value | Notes |
 | --- | --- | --- | --- | --- |
-| Frames per second, colour detection | 160 × 120 | room / venue | — (fps) | The README asks for this value; it was measured only at 320 × 240 |
+| Frames per second, colour detection | 160 × 120 (`obstacle_camera_v3_2`) | room | **7 fps** | Measured by the team, 4 Dec. The earlier v3.1 pipeline gave ~12.5 fps at 320 × 240 (journal §13.6) |
 | Pillar detected at 20, 40, 60 cm | not recorded | not recorded | Detected up to about 50 cm (centred pillar); 60 cm not tested | Source: notes of 27 Oct. Red and green, each side, not recorded separately |
 | Pillar width in pixels at 20, 40, 60 cm | 160 × 120 | — | 12.5 px / 6.25 px / 4.2 px | Calculated, not measured: 50 px focal length × 5 cm pillar ÷ distance. `MAX_AHEAD_CM` = 40 in `obstacle_camera_v3_2` |
 | Floor line detected at 9, 16 cm | not recorded | not recorded | Orange from 16 cm; blue from 9 cm | Source: camera v3.1 test, journal Phase 11. No false line on the empty floor or the black wall |

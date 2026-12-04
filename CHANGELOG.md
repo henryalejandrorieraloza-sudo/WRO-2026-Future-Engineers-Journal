@@ -4,6 +4,12 @@ Versions of the car and of this repository. Dates are in 2026.
 
 _v1.9.18 groups the documentation work of 23 November (night, evening and day). v1.9.19 (24 November) is the documentation review before the scoring deadline; v1.9.20 (same day) makes the README easier to read._
 
+## v1.9.45 — 4 December · Speed and frame rate measured
+
+- Speed over 1 m at `RUN_PWM 150`: **0.96 m/s** (stopwatch), about 76 % of the calculated no-load bound. README §5.2 and `docs/TESTS.md`; PWM 255 is not used by any program, so it is not timed.
+- Driving camera frame rate at 160 × 120: **7 fps**. README §11 and `docs/TESTS.md`.
+- The gyro drift at rest is no longer listed as a planned measurement.
+
 ## v1.9.44 — 4 December · Parts list: item 51 (servo capacitor)
 
 - `schemes/materials_list_rev27-09-2026.pdf` replaced by the team's updated list, which adds item 51 (470 µF 16 V capacitor, 0,25); total 340,67. `schemes/purchase_list.md` updated to match. Photo of the capacitor added to the BOM in `schemes/README.md`.
