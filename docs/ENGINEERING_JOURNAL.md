@@ -1491,7 +1491,7 @@ I checked the official WRO 2026 Future Engineers rules (PDF) to make sure our ap
 | 66 | Smoke after changing the motor and uploading code (the Nano did not answer the programmer) | Rule: no battery until the board is checked for shorts; motors, encoder and gyro tested again on 5 Nov. Component that burned: still to identify (§17.3) | ❓ cause |
 | 67 | Right TOF reads ~27 cm almost fixed; left TOF reads ~18 % too far | TOF supply moved back to 5 V on 17 Nov; front and rear TOF kept off in the Open program; to re-check (§17.4) | 🔄 |
 | 68 | New camera: green-yellow tint, floor over-exposed, picture rotated | Step-by-step colour set-up and new thresholds measured on 19 Nov (§17.5) | ✅ |
-| 69 | Motor cuts, false encoder pulses, gyro lost and Nano resets when the servo moved | 470 µF capacitor on the servo header; proved with `servo_noise_test` (all counters 0, twice, 15 Nov); to repeat with the four TOF on the 5 V rail (§17.7) | ✅ |
+| 69 | Motor cuts, false encoder pulses, gyro lost and Nano resets when the servo moved | 470 µF capacitor on the servo header; proved with `servo_noise_test` (all counters 0, twice, 15 Nov); no noise since, also with the four TOF on the 5 V rail (§17.7) | ✅ |
 
 ---
 
@@ -1641,9 +1641,8 @@ When the motor started (with the servo powered and holding the centre) the I²C 
 The test passed **twice**: with the servo at full steering and the motor on there were no motor cuts, no false encoder pulses, no gyro or TOF errors, no reset, and the Nano's supply never went below **4.98 V**.
 
 **Limits of this result (not stated as done).**
-- On 15 Nov the TOF sensors were not yet on the 5 V buck rail (they moved there on 17 Nov, §17.4), and this test used one TOF. The test has **not been repeated** with the four TOF on the 5 V rail.
+- On 15 Nov the TOF sensors were not yet on the 5 V buck rail (they moved there on 17 Nov, §17.4) and this test used one TOF. Since then the four TOF run on the 5 V rail and the team has seen **no noise symptoms** (no motor cuts, resets or lost sensors), including the three-lap Open run (§19.2) and the runs of 24 Nov (§24.11). The phased test itself was not run again, because the problem did not come back.
 - "Nano Vcc min" is the supply measured inside the Nano, not a multimeter reading of the buck rail. The rail under servo stall is still to be measured (README §10.3).
-- The steering angles in the sketch (centre 120, 55–175) belong to the mechanism of 15 Nov; the current car uses other values (`servo_test`).
 
 | Rubric criterion | Evidence |
 |---|---|

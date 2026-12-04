@@ -9,7 +9,7 @@ _v1.9.18 groups the documentation work of 23 November (night, evening and day). 
 - The capacitor was fitted and tested on 10–15 November but never written into the repository. Added now: journal **§17.7** (symptom, phased tests, cause, fix, before / after tables, limits of the result) and **Problem 69**.
 - README §6.1 and §10.3, `schemes/README.md` (BOM, power budget, failure points) and `docs/TESTS.md` now describe the capacitor and its test.
 - Added `src/hardware-tests/servo_noise_test`, the sketch that proved it.
-- Still open: repeat the test with the four TOF on the 5 V rail, and measure the rail with a multimeter under servo stall.
+- Since 17 Nov the four TOF run on the 5 V rail with no noise (team observation, 4 Dec). Still open: measure the rail with a multimeter under servo stall.
 
 ## v1.9.42 — 4 December · Updated wiring diagram and printed iterations photo
 

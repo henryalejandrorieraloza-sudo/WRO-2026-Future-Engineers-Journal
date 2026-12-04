@@ -106,7 +106,7 @@ Sketch: [`servo_noise_test`](../src/hardware-tests/servo_noise_test) (journal §
 | Everything connected, no capacitor | 10 Nov | With the motor on: 49 of 53 right-TOF readings bad, 17 I²C timeouts, 5344 gyro errors, 31 BMI160 chip failures, false encoder pulses (4760 enc/s; the real speed is ≈ 2050) |
 | Same parts, servo unplugged | 10–15 Nov | ≈ 2050 enc/s, no cuts, no gyro errors, correct TOF readings |
 | 470 µF capacitor on the servo header, servo at full steering, motor on | 15 Nov | 0 cuts, 0 false pulses, 0 gyro / TOF errors, no reset; Nano supply ≥ 4.98 V. Passed twice |
-| Same, with the four TOF on the 5 V rail (moved there 17 Nov) | — | Not repeated yet |
+| Four TOF on the 5 V rail (moved there 17 Nov) | 17–24 Nov | No noise symptoms in the runs since (no motor cuts, resets or lost sensors), including the Open runs of 22 and 24 Nov. Team observation; the phased test was not run again because the problem did not come back |
 
 ## Car geometry and mass
 
