@@ -25,6 +25,7 @@ Costs are copied as written (decimal comma). The list does not state the currenc
 | 13 | Custom PCB | Custom design, manufactured by JLCPCB | JlcPCB | 5 | Only 1 was used (connects all electrical components) | 80,00 |
 | 49 | XT30 male | XT30 male connector | Already in possession | 1 | Battery to car connector | 1,00 |
 | 50 | 24 AWG cable kit | 24 AWG silicone cable, multiple colours | Amazon.us | 1 | Electrical connections | 10,29 |
+| 51 | 470 µF 16 V capacitor | Electrolytic capacitor, soldered on the servo header | Already in possession | 1 | Reduces the servo noise on the 5 V rail ([journal §17.7](../docs/ENGINEERING_JOURNAL.md)) | 0,25 |
 
 ## Tyres
 
@@ -85,4 +86,4 @@ The repository's file for item 28 is `right_steering_knuckle.stl` (the list has 
 
 ## Totals
 
-The list prints a total of **340,42** for all rows.
+The list prints a total of **340,67** for all rows.
