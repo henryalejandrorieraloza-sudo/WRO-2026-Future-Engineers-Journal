@@ -698,6 +698,12 @@ $color,x,bottom,correct,blueFound,blueRow,seq,width,distCm,latCm,orangeFound,ora
 
 The Nano reads the first 12 fields. The pillar is `color`, `distCm` (ahead) and `latCm` (to the side); the lines are `blueFound` and `orangeFound`; the row values are read but not used by the driving program.
 
+**What the camera board sees** (camera viewer, 30 Nov). Above the dotted cyan line (row 58) nothing is searched, so objects outside the field, like the green specks at the top left, are ignored. Floor lines are searched only below the dashed orange line (`LINE_TOP_ROW` 70). The viewer paints what each mask found: red pillar pixels, the blue and orange floor lines, and the yellow box around the pillar the car will react to. The overlay labels are in Spanish because the viewer page was written in Spanish ("ignorado por encima de la fila 58" = ignored above row 58; "azul" = blue; "naranja" = orange).
+
+| Red pillar and the blue line | Two red pillars at different distances | Closest pillar chosen (yellow box) and the orange line |
+|---|---|---|
+| <img src="docs/images/camera_viewer_blue_line.png" width="290"> | <img src="docs/images/camera_viewer_two_pillars.png" width="290"> | <img src="docs/images/camera_viewer_orange_line.png" width="290"> |
+
 ### 9.3 From pixels to centimetres
 
 The camera works like a **pinhole camera**: an object of real size *S* at distance *D* looks *f · S / D* pixels wide. A pillar is 5 cm wide, so its width in the picture gives its distance.

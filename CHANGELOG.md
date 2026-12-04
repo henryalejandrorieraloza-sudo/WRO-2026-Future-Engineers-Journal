@@ -4,6 +4,10 @@ Versions of the car and of this repository. Dates are in 2026.
 
 _v1.9.18 groups the documentation work of 23 November (night, evening and day). v1.9.19 (24 November) is the documentation review before the scoring deadline; v1.9.20 (same day) makes the README easier to read._
 
+## v1.9.46 — 4 December · Camera viewer captures
+
+- README §9.2: three camera viewer captures of 30 Nov (red pillars, blue and orange floor lines, the closest pillar boxed, rows ignored above 58). Saved in `docs/images/`.
+
 ## v1.9.45 — 4 December · Speed and frame rate measured
 
 - Speed over 1 m at `RUN_PWM 150`: **0.96 m/s** (stopwatch), about 76 % of the calculated no-load bound. README §5.2 and `docs/TESTS.md`; PWM 255 is not used by any program, so it is not timed.
