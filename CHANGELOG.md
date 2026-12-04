@@ -4,6 +4,10 @@ Versions of the car and of this repository. Dates are in 2026.
 
 _v1.9.18 groups the documentation work of 23 November (night, evening and day). v1.9.19 (24 November) is the documentation review before the scoring deadline; v1.9.20 (same day) makes the README easier to read._
 
+## v1.9.47 — 4 December · Schematic from EasyEDA
+
+- `schemes/schematic.png` replaced by the team's schematic exported from EasyEDA (classic Arduino Nano). The generator script `schemes/make_schematic.py` and its output `schemes/schematic.svg` were removed; `schemes/README.md` updated.
+
 ## v1.9.46 — 4 December · Camera viewer captures
 
 - README §9.2: three camera viewer captures of 30 Nov (red pillars, blue and orange floor lines, the closest pillar boxed, rows ignored above 58). Saved in `docs/images/`.
