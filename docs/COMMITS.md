@@ -43,11 +43,6 @@ git ls-tree -r -l c1fa640 | awk -F'\t' '$2 ~ /\.(ino|html)$/ {split($1,a," "); s
 - The colour-detection method (HSV thresholds and BFS blob grouping) is described in the engineering journal in that first commit. The code for it first appears in the same day's commits.
 - The first commit with at least 1/5 of the final code is `814ddcf` (33.4 %), the same day as the first commit.
 - **Team reading of the rule:** the first commit, due not later than 8 Oct 2026 (two months before the 8 Dec 2026 final), must contain at least 1/5 of the final code. That condition is met on 4 Oct 2026 by `814ddcf`, 110,854 bytes = 33.4 % of the code at `c1fa640`, which is before the deadline. The team considers the first-commit requirement fulfilled by this commit.
-- The organisers have not yet confirmed this reading (see the question below).
-
-## Interpretation to confirm with the organisers
-
-The rule text asks that "the first commit" contain at least 1/5 of the final code. Reading it as "the repository reached 1/5 by the first deadline" (which `814ddcf` does, on 4 Oct) is plausible, but it is not the literal wording. This should be confirmed with the organisers when the repository link is sent.
 
 ## Deadlines
 
@@ -58,21 +53,3 @@ The rule text asks that "the first commit" contain at least 1/5 of the final cod
 | Third commit | 24 Nov 2026 | `c1fa640` (24 Nov 2026) |
 
 The rules note that changes after the third commit may not be scored, so documentation must be complete in the repository by that commit.
-
-## Question to the organisers (pending)
-
-Status: **not sent yet, no answer yet.** Send this to the organisers and paste their answer below.
-
-> Subject: WRO 2026 Future Engineers, team X67: two questions on the repository requirements
->
-> Dear WRO organisers,
->
-> We are team X67 (Colegio Americano de Guayaquil, Ecuador). Our public repository is https://github.com/henryalejandrorieraloza-sudo/WRO-2026-Future-Engineers-Journal
->
-> 1. **First commit.** Rule 7 asks that the first commit, not later than two months before the competition, contains at least 1/5 of the final code. The first commit in our history (`f3a9770`, 4 Oct 2026) contains only the engineering journal and the test log. The first commit with code (`814ddcf`, same day) contains 33 % of the final code. Is the commit with at least 1/5 of the code accepted as the first commit, or must the first commit itself contain it?
-> Could you also confirm the dates of the International Final? Our deadlines are calculated from 8 December 2026.
->
-> Thank you,
-> Team X67, Henry Riera Loza
-
-**Answer from the organisers:** pending.

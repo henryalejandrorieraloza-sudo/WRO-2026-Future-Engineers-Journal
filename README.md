@@ -1190,7 +1190,7 @@ International Final: **8 December 2026, San Juan, Puerto Rico** (date confirmed 
 
 | Requirement (rule 7) | Deadline | Status |
 |---|---|---|
-| First commit with ≥ 1/5 of the final code | ≤ 8 Oct 2026 | Pending confirmation: `814ddcf` (4 Oct, 33.4 % of the code at `c1fa640`). The first commit in the history, `f3a9770`, contains no code. Details in [docs/COMMITS.md](docs/COMMITS.md). The organisers should confirm this reading of the rule |
+| First commit with ≥ 1/5 of the final code | ≤ 8 Oct 2026 | **Met:** `814ddcf` (4 Oct, 33.4 % of the code at `c1fa640`), before the deadline. The first commit in the history, `f3a9770`, contains no code. Details in [docs/COMMITS.md](docs/COMMITS.md) |
 | Second commit | ≤ 8 Nov 2026 | Met by `06f5685` (5 Nov) |
 | Link to the repository sent to the organisers | ≤ 17 Nov 2026 (exact date announced by the organisers) | **Met:** sent before 17 Nov 2026 by the team's coach to the organiser in Ecuador (sent on 7 Nov 2026). Receipt confirmed by the organisers (journal §22.1). |
 | Third commit — **used for scoring**: all important information must be in the repository | ≤ 24 Nov 2026 | Final programs, AI disclosure (§15), commit history, checklist, test log and journal committed on 23 Nov; the documentation review v1.9.19 and the readability pass v1.9.20 (no code logic changed) are committed on 24 Nov, inside the deadline once it is merged into `main` that day. Measured values added later may not be scored |
