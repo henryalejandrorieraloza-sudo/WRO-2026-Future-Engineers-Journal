@@ -2,6 +2,8 @@
 
 **Status (4 Dec 2026):** separate sketch, **not yet part of** [`obstacle_challenge`](../obstacle_challenge). Our plan is to add this logic **after the stop at the line of corner 13**: instead of ending the run there, `obstacle_challenge` continues with exactly the stages below. The sketch is kept as the team wrote it (the code is unchanged); this README explains it.
 
+**Tests:** 6 runs of this sketch alone, 3 following the right wall and 3 the left: **6 of 6 parked fully** ([`docs/TESTS.md`](../../../docs/TESTS.md#final-parking-6-tests-of-the-separate-sketch-final_parking-both-sides)). After the merge it must be tested again inside a full round.
+
 Board: classic Arduino Nano. Libraries: *VL53L1X* by Pololu, *Servo*, *Wire*.
 
 ## The idea in one sentence
@@ -73,4 +75,4 @@ stateDiagram-v2
 3. **Servo and encoder values differ from version 2:** this sketch uses `CENTER` 90 and locks 10 / 170, and counts one encoder channel (D3, `RISING`); `obstacle_challenge` v2 uses `STEER_CENTER` 85 (limits 5 / 165) and both encoder channels. The tick counts (400, 45) must be converted to the counting of version 2 and the servo angles re-measured.
 4. **Rule 9.21:** the turn-around and the reverse into the lot change direction inside the starting section; check it against rules 9.21 / App. A.4 before the competition, as we did for the corners (README §2).
 5. **Small note:** the side-jump message prints `PWM 25`, but the code sets `SLOW_PWM` (20).
-6. Log the parking tests in `docs/TESTS.md` (parked fully / partially, time, touches).
+6. Log the parking tests of the merged program in `docs/TESTS.md` (parked fully / partially, time, touches).

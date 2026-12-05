@@ -32,7 +32,7 @@ How the points are counted:
 
 ## Obstacle Challenge: 3 runs logged (rule 10.2, maximum 62 points; driving program `obstacle_challenge` version 1, now `obstacle_challenge_v1`, with the parking exit as its first stage)
 
-These three runs were made with version 1 (`obstacle_challenge_v1` + `obstacle_camera_v3_2`). Version 2 (`obstacle_challenge` + `obstacle_camera_v4_19`, 4 Dec 2026) is shown in the [Obstacle video of 4 Dec](https://www.youtube.com/watch?v=YM4R5eFRwZs); its runs are added below when they are logged.
+These three runs were made with version 1 (`obstacle_challenge_v1` + `obstacle_camera_v3_2`). Version 2 (`obstacle_challenge` + `obstacle_camera_v4_19`, 4 Dec 2026) had **no logged runs** before the deadline; in the team's practice it is more reliable than the earlier versions and takes **about 2:20 per round on average**. The [Obstacle video of 4 Dec](https://www.youtube.com/watch?v=YM4R5eFRwZs) (1:43) was recorded with an earlier version of the programs that works the same way.
 
 Procedure: place the car at the start of the Obstacle track with the pillars set (Scenario Roulette), press START, and record each run. One row per attempt, with the points of each criterion of rule 10.2. The `>>> FINAL` line of the Serial Monitor gives the stop position; copy it to Notes. The driver leaves the parking space itself (parking exit is its first stage). The stop inside the parking lot (1.8.2 / 1.8.3) is not implemented yet, so those columns stay at 0.
 
@@ -57,13 +57,28 @@ Scenarios: random, picked by the Scenario Roulette page for each run.
 
 Obstacle edge cases are not logged yet: there are no measured results for them. How the code handles them is in README §9.10.
 
+## Final parking: 6 tests of the separate sketch `final_parking` (both sides)
+
+The parallel parking at the end of the round is written as its own sketch, [`final_parking`](../src/obstacle-challenge/final_parking/README.md), and is planned to follow the stop at the 13th line of `obstacle_challenge` (README §9.7). The team tested the sketch alone, **three times following the right wall** (`followRightWall = true`) and **three times following the left wall** (`false`). Procedure: car on the track in front of the wall, START, the sketch runs the turn-around, finds the wall, counts the two parking-lot limits and reverses into the lot. "Parked fully" means the car ended inside the lot without touching its limits.
+
+| Test | Wall followed (`followRightWall`) | Result |
+|---|---|---|
+| 1 | Right (`true`) | Parked fully |
+| 2 | Right (`true`) | Parked fully |
+| 3 | Right (`true`) | Parked fully |
+| 4 | Left (`false`) | Parked fully |
+| 5 | Left (`false`) | Parked fully |
+| 6 | Left (`false`) | Parked fully |
+
+**Result: 6 of 6 parked fully, 3 on each side (team report, before 4 Dec 2026).** These tests were made with the sketch alone, not inside a full round; the merge into `obstacle_challenge` (servo centre, encoder counting, which wall to follow) is still to do and must be tested again after it.
+
 ## Motor: gear ratio, speed and stall (drive)
 
 Procedure: see `schemes/datasheets/N20_12V_1000RPM_specs.md`, "Measurements to take".
 
 | Test | Method | Value | Notes |
 | --- | --- | --- | --- |
-| Encoder ticks per cm, motor running | 190 ticks over 20.5 cm of real travel | 9.27 ticks/cm | `TICKS_PER_CM` in `open_challenge.ino` and `obstacle_challenge_v1.ino` (also in the earlier `straight_pillars.ino`, git history); `obstacle_challenge.ino` version 2 uses 21.5. Earlier values (15.1 and 12.67 pushed by hand, 16.1 with the previous motor) are superseded |
+| Encoder ticks per cm, motor running | 190 ticks over 20.5 cm of real travel | 9.27 ticks/cm | `TICKS_PER_CM` in `open_challenge.ino` and `obstacle_challenge_v1.ino` (also in the earlier `straight_pillars.ino`, git history); `obstacle_challenge.ino` version 2 uses 21.5 (set for its own pre-competition tests; to be checked again at the venue, README §10.4). Earlier values (15.1 and 12.67 pushed by hand, 16.1 with the previous motor) are superseded |
 | Motor output-shaft turns against wheel turns | counted by hand, 24 Nov 2026 | 1 : 1 | Motor gear and differential gear have 20 teeth each; one turn of one gives one turn of the other. The differential adds no reduction. Does not measure the gearbox inside the N20 |
 | Gear ratio inside the N20 (motor shaft against output shaft) | counted by hand by the team's mechanic, reported 24 Nov 2026 | **17 : 1** | Measured. Matches the encoder: 119.4 ticks per wheel turn (calculated: π × 41 mm × 9.27 ticks/cm) ÷ 7 pulses per motor turn ≈ 17. The 1000 rpm rating is already the output speed after this gearbox |
 | Winding resistance (rotor still, motor disconnected) | Multimeter on the Ω scale, probes on the motor terminals, room temperature, 24 Nov | 11.7 Ω | Measured. Full procedure: `schemes/datasheets/N20_stall_current_measurement.md` |

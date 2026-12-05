@@ -4,6 +4,12 @@ Versions of the car and of this repository. Dates are in 2026.
 
 _v1.9.18 groups the documentation work of 23 November (night, evening and day). v1.9.19 (24 November) is the documentation review before the scoring deadline; v1.9.20 (same day) makes the README easier to read._
 
+## v1.9.50 — 4 December · Obstacle video cover, timing, tunable settings, parking tests
+
+- **Video:** the cover made by the team (1:43) replaces the generated card (`video/thumbnails/obstacle_challenge_4dec_thumbnail.jpg`). The documentation now says that the 4 Dec video was recorded with an **earlier version** of the programs (no time to record version 2), that both work the same way, and that version 2 is more reliable but takes about 2:20 per round (team observation; its runs were not logged).
+- **Settings tuned at the competition:** README §9.1 and §10.4 explain that many constants (speeds, wall and ToF distances, the window, `TICKS_PER_CM`, camera colour limits) were set on our practice field and can be adjusted during the practice time at the venue; this is why `TICKS_PER_CM` is 9.27 in `open_challenge` and 21.5 in `obstacle_challenge` version 2.
+- **Final parking tests:** `docs/TESTS.md` has a new table: `final_parking` tested alone 6 times, 3 following the right wall and 3 the left, **6 of 6 parked fully**. Linked from README §9.1, §9.7, the roadmap, `src/README.md`, the `final_parking` README and journal §27.4.
+
 ## v1.9.49 — 4 December · Plans for the final parking and the surprise rule
 
 - **New sketch `src/obstacle-challenge/final_parking`** (the team's parallel-parking logic, code unchanged) with its README: stages, state diagram, constants, safety, and what must change when it is merged into `obstacle_challenge` (servo centre 90 vs 85, encoder counting, which wall to follow, rule 9.21).

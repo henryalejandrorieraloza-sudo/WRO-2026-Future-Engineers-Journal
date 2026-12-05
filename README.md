@@ -56,7 +56,7 @@ Short on time? These five links show the car working, what we measured, how to r
 | | Link | What you will find |
 |---|---|---|
 | 1 | [Open Challenge video](https://www.youtube.com/watch?v=4p94mWkXhsk) | 3 laps with `open_challenge`, stop in the starting section (34 s) |
-| 2 | [Obstacle Challenge video](https://www.youtube.com/watch?v=YM4R5eFRwZs) | Parking exit and 3 laps obeying red and green pillars with `obstacle_challenge` version 2 (4 Dec 2026). The first Obstacle video (23 Nov) is [ccAdp2c7_7Y](https://www.youtube.com/watch?v=ccAdp2c7_7Y) |
+| 2 | [Obstacle Challenge video](https://www.youtube.com/watch?v=YM4R5eFRwZs) | Parking exit, 3 laps obeying red and green pillars and the stop, in **1:43** (4 Dec 2026). It was recorded with an **earlier version of the programs** (before version 2; there was no time to record version 2). Version 2 works the same way and is more reliable, but slower: about **2:20** per round on average (team observation, §9.1). The first Obstacle video (23 Nov) is [ccAdp2c7_7Y](https://www.youtube.com/watch?v=ccAdp2c7_7Y) |
 | 3 | [§11.2 Validation results](#112-validation-results-measured) | Only measured values, each with its source |
 | 4 | [§12 Build, Compilation and Upload Instructions](#12-how-to-build-compile-and-upload) | Parts, printing, wiring, board settings and upload steps |
 | 5 | [§10 Constraints, trade-offs and risks](#10-systems-thinking-constraints-trade-offs-and-risks) | Why we chose X instead of Y, with the data behind each choice |
@@ -207,7 +207,7 @@ How the car and this repository meet each rule of the *WRO 2026 Future Engineers
 | 9.18 | Do not move walls; in the Open Challenge do not touch the outer wall | Open: the car keeps 100 mm from the **inner** wall (`INNER_TARGET_MM`), so the outer wall stays far away; any wall closer than 70 mm forces a full correction away from it (`SAFE_WALL_MM`); wheels blocked for 0.5 s → stop |
 | 9.22 / 9.24.2 / 9.24.3 / App. A.2–A.3 | After 3 laps stop completely inside the starting section (no movement after 15 s; judged after 30 s still); passing into the next corner ends the round without the stop points | After the **12th** turn — Open: drives `LSTART − D1` (the start straight measured on lap 2) and stops at the start position; Obstacle: stops when it sees the line at the end of the starting straight (the 13th corner line). Then **active brake for 1 s** (both TB6612FNG inputs HIGH) and the motor is switched off (§8.2, §9.6) |
 | 9.23 | One repair per round; no program upload, no data entry | Nothing to configure: after a repair the car is switched on and started with the same button |
-| 8 (Obstacle) / 1.8.1 | Parking-lot start points only if a full lap is completed | the parking exit is the first stage of `obstacle_challenge` (START button). Runs 1–3 in `docs/TESTS.md` (version 1) and the 4 Dec video (version 2) start in the lot; parking at the end is written as the separate sketch `final_parking` and planned to follow the 13th-line stop (§9.7) |
+| 8 (Obstacle) / 1.8.1 | Parking-lot start points only if a full lap is completed | the parking exit is the first stage of `obstacle_challenge` (START button). Runs 1–3 in `docs/TESTS.md` (version 1) and the 4 Dec video (an earlier version, before version 2) start in the lot; parking at the end is written as the separate sketch `final_parking` and planned to follow the 13th-line stop (§9.7) |
 | 3.3 / 3.7 | Own work by the team | The team designed the solution, tested it on the car and can explain the code. Part of the code and documents was written with AI assistance; see [§15](#15-use-of-ai-tools). The commit history shows the origin of each change |
 | 7 | Public GitHub repository in English; README ≥ 5000 characters (modules, link to electromechanical components, build / compile / upload); commented code; photos of every side, top and bottom; team photo; one YouTube video per challenge with ≥ 30 s of autonomous driving; ≥ 3 commits on time; repository public for 12 months after the event; hard copy at the International Final | See [§14.1 Submission checklist](#141-submission-checklist) |
 
@@ -223,10 +223,10 @@ How the car and this repository meet each rule of the *WRO 2026 Future Engineers
 
 | Open Challenge (34 s) | Obstacle Challenge (version 2, 4 Dec) |
 |---|---|
-| <a href="https://www.youtube.com/watch?v=4p94mWkXhsk"><img src="video/thumbnails/open_challenge_thumbnail.jpg" width="380"></a> | <a href="https://www.youtube.com/watch?v=YM4R5eFRwZs"><img src="video/thumbnails/obstacle_challenge_v2_thumbnail.jpg" width="380"></a> |
+| <a href="https://www.youtube.com/watch?v=4p94mWkXhsk"><img src="video/thumbnails/open_challenge_thumbnail.jpg" width="380"></a> | <a href="https://www.youtube.com/watch?v=YM4R5eFRwZs"><img src="video/thumbnails/obstacle_challenge_4dec_thumbnail.jpg" width="380"></a> |
 
 - All vehicle photos with descriptions: [v-photos](v-photos/README.md)
-- Driving videos: [video/video.md](video/video.md) — **Open Challenge:** [youtube.com/watch?v=4p94mWkXhsk](https://www.youtube.com/watch?v=4p94mWkXhsk) · **Obstacle Challenge:** [youtube.com/watch?v=YM4R5eFRwZs](https://www.youtube.com/watch?v=YM4R5eFRwZs) (version 2, 4 Dec; the 23 Nov video is [ccAdp2c7_7Y](https://www.youtube.com/watch?v=ccAdp2c7_7Y)) · earlier autonomous driving: [youtube.com/watch?v=J5yrJuZZ5P8](https://www.youtube.com/watch?v=J5yrJuZZ5P8). The rules ask for **one video per challenge** (Open and Obstacle), each with at least 30 s of autonomous driving; the list in `video.md` shows which ones are ready.
+- Driving videos: [video/video.md](video/video.md) — **Open Challenge:** [youtube.com/watch?v=4p94mWkXhsk](https://www.youtube.com/watch?v=4p94mWkXhsk) · **Obstacle Challenge:** [youtube.com/watch?v=YM4R5eFRwZs](https://www.youtube.com/watch?v=YM4R5eFRwZs) (4 Dec, 1:43, earlier version of the programs; the 23 Nov video is [ccAdp2c7_7Y](https://www.youtube.com/watch?v=ccAdp2c7_7Y)) · earlier autonomous driving: [youtube.com/watch?v=J5yrJuZZ5P8](https://www.youtube.com/watch?v=J5yrJuZZ5P8). The rules ask for **one video per challenge** (Open and Obstacle), each with at least 30 s of autonomous driving; the list in `video.md` shows which ones are ready.
 
 ---
 
@@ -396,7 +396,7 @@ All four ToF sensors share one I²C bus with the gyroscope. At start-up every se
 | 3-4 | Side ToF VL53L1X (0x2A / 0x2B) | Long, 50 ms, ROI 16x8, 0°, ~5 cm high | lane (10 cm) + corner jump | direction in the lot; centring + 20 cm safety |
 | 5 | Camera OV2640 (ESP32-S3-CAM) | 160° FOV, 160x120 (QQVGA), floor band only | not used | pillars and corner lines |
 | - | BMI160 gyro (flat on PCB) | 300-sample offset, scale 1.007 | heading + 90° turns | heading, parallel check, reverse turns |
-| - | N20 Hall encoder | 9.27 ticks/cm (Open); 21.5 (Obstacle v2) | stop position, stall check | odometry map, window, stall recovery |
+| - | N20 Hall encoder | 9.27 ticks/cm (Open); 21.5 (Obstacle v2; set for our pre-competition tests, re-checked at the venue, §10.4) | stop position, stall check | odometry map, window, stall recovery |
 
 <p align="center">
 <img src="schemes/sensor_layout.png" width="900" alt="Sensor placement over the field geometry, to scale">
@@ -416,7 +416,7 @@ What each sensor does in each program (read from the code):
 | **TOF FRONT** (0x2D) | Front centre, facing forward | Off (XSHUT held LOW) | After a corner line, the car drives on, parallel to the straight by gyro, until the front wall is **15 cm** away, then starts the reverse turn. Short mode with a narrow 6 × 6 cone, so it sees only the wall ahead; median of 3 valid readings | A line is seen only within ~16–23 cm of the camera, which is not a distance to the wall; the front sensor measures the wall directly (journal §18.3) |
 | **TOF REAR** (0x2C) | Rear centre, facing back | Off (XSHUT held LOW) | Ends the back-up after each reverse turn when the rear wall is **45 cm** away (30 cm by encoder if it gives no data); ends the parking-exit back-up at **60 cm** | After the reverse turn the rear faces the outer wall of the corner, so the back-up ends at the same place in every corner |
 | **BMI160** | Flat on the PCB | Heading hold (P + I) and 90° turns | Heading hold (P + I; P + D while dodging), pre-turn parallel check and 90° reverse turns | Flat mounting makes the Z axis the turning axis; only yaw is used |
-| **Encoder** (on the motor) | Rear drive | Distances `D1`, `LSTART` for the stop at the start position; stall check | Odometry map of each straight for the pillars and the window; back-up fallback; stall check and recovery | Measured with the motor running: 9.27 ticks per cm (`open_challenge`); `obstacle_challenge` version 2 uses 21.5 |
+| **Encoder** (on the motor) | Rear drive | Distances `D1`, `LSTART` for the stop at the start position; stall check | Odometry map of each straight for the pillars and the window; back-up fallback; stall check and recovery | Measured with the motor running: 9.27 ticks per cm (`open_challenge`); `obstacle_challenge` version 2 uses 21.5, set for its pre-competition tests and adjustable at the venue (§10.4) |
 | **Camera** | Front, slightly down, 11.7 cm ahead of the rear axle | Not used | Pillars (5–40 cm ahead), floor lines, magenta walls | 160° wide-angle lens, so it also sees outside the field; that is why only the floor band of the picture is searched (rows 58–119 for pillars, 70–119 for lines), so objects outside the field are ignored |
 
 **Why TOF and not infrared or ultrasonic:** our first sensors were Sharp infrared sensors. Their output is non-linear, so noise grows with distance, and our tests showed they were unreliable beyond 50–60 cm, less than one corridor width (journal Problem 3). We also proved that the standard deviation of their readings could not tell a wall from an open side (journal Problem 2). Ultrasonic sensors have a wide cone that sees the floor and the neighbouring walls. The VL53L1X measures up to 4 m and lets us narrow its measurement area (ROI) in software.
@@ -636,13 +636,17 @@ The program that drives the round is [`obstacle_challenge.ino`](src/obstacle-cha
 - it turns **90° in reverse** at each corner, using the gyroscope and the front and rear distance sensors;
 - it **stops** when it sees the line of the 13th corner, at the end of the starting straight.
 
+**Video and timing.** The [Obstacle video of 4 Dec](https://www.youtube.com/watch?v=YM4R5eFRwZs) (1:43) was recorded with an **earlier version** of the programs; there was no time to record version 2 before the deadline. Both work the same way (parking exit, laps, pillars, stop). In the team's practice, version 2 is **more reliable but slower: about 2:20 per round on average**. These version 2 runs were not logged one by one, so `docs/TESTS.md` keeps only the logged runs of version 1.
+
+**Settings tuned at the competition.** Many constants of the driving programs (speeds, distances to the walls, the window of the straight, `TICKS_PER_CM`, the ToF stop distances, the camera colour limits) were set for our practice field before the competition. The field at the venue can be in a different state and have different light, so we expect to adjust some of them during the practice time there. This is why some car constants differ between programs (§10.4).
+
 | Stage | Code | Status (4 Dec 2026) |
 |---|---|---|
-| Vision: pillars, parking walls, orange and blue lines | [`obstacle_camera_v4_19`](src/obstacle-challenge/obstacle_camera_v4_19) | Tested offline on 473 pictures of the track (sketch header); used in the Obstacle video of 4 Dec |
-| Pillars on a map, pure-pursuit dodge, window of the straight | `obstacle_challenge` v2 (§9.4–9.5) | Shown in the Obstacle video of 4 Dec. The map and the steering law come from v1, validated in runs 1–3 (`docs/TESTS.md`) |
-| Corners, laps and the stop at the 13th line | `obstacle_challenge` v2 (§9.6) | Shown in the Obstacle video of 4 Dec; v1 did three logged runs of three laps |
-| Start from inside the parking lot | `obstacle_challenge` v2 (§9.7) | Shown in the Obstacle video of 4 Dec; runs 1–3 (v1) also started from the lot |
-| Parking after the third lap | [`final_parking`](src/obstacle-challenge/final_parking) (separate sketch) | Written; plan: continue from the 13th-line stop with its logic (§9.7) |
+| Vision: pillars, parking walls, orange and blue lines | [`obstacle_camera_v4_19`](src/obstacle-challenge/obstacle_camera_v4_19) | Tested offline on 473 pictures of the track (sketch header) |
+| Pillars on a map, pure-pursuit dodge, window of the straight | `obstacle_challenge` v2 (§9.4–9.5) | Same approach as the version in the Obstacle video of 4 Dec. The map and the steering law come from v1, validated in runs 1–3 (`docs/TESTS.md`) |
+| Corners, laps and the stop at the 13th line | `obstacle_challenge` v2 (§9.6) | The 4 Dec video (earlier version) shows the same sequence in 1:43; v1 did three logged runs of three laps; version 2 takes about 2:20 (team observation, not logged) |
+| Start from inside the parking lot | `obstacle_challenge` v2 (§9.7) | The 4 Dec video (earlier version) and runs 1–3 (v1) start from the lot |
+| Parking after the third lap | [`final_parking`](src/obstacle-challenge/final_parking) (separate sketch) | Written and tested alone: **6 of 6 parked fully** (3 right wall, 3 left; `docs/TESTS.md`). Plan: continue from the 13th-line stop with its logic (§9.7) |
 | Surprise rule: block of a different shape → opposite colour | `obstacle_camera_v4_19` (plan) | Plan with flowchart, not programmed (§9.12) |
 
 Flow of one round:
@@ -791,8 +795,8 @@ The gyroscope scale is `1.007` in both programs. The yaw printed at the end of a
 
 ### 9.7 Parking
 
-- **Start from inside the parking lot** (+7 points): the parking exit is the first stage of [`obstacle_challenge`](src/obstacle-challenge/obstacle_challenge), started by the START button. The two side ToF measure the free space; the more open side is the exit side and the direction of the round. The car turns 45° toward it by gyro at PWM 90, counter-steers back to heading 0° (PD on the gyro), pauses 0.5 s and reverses, holding heading 0°, until the rear ToF reads **60 cm** (1200 encoder ticks if the rear ToF has no data). If a stage fails, the laps start anyway. Runs 1–3 in `docs/TESTS.md` (version 1) and the Obstacle video of 4 Dec (version 2) start from the lot.
-- **Parking at the end** (+15 points): **not yet in the competition program.** Today the car stops at the 13th line (§9.6), so the parking points are not scored. The parking logic is written and kept as its own sketch, [`final_parking`](src/obstacle-challenge/final_parking) (README there, code unchanged). **Our plan** is to add it at the end of `obstacle_challenge`: when the car stops at the line of corner 13, instead of ending the run it continues with exactly the stages of `final_parking`.
+- **Start from inside the parking lot** (+7 points): the parking exit is the first stage of [`obstacle_challenge`](src/obstacle-challenge/obstacle_challenge), started by the START button. The two side ToF measure the free space; the more open side is the exit side and the direction of the round. The car turns 45° toward it by gyro at PWM 90, counter-steers back to heading 0° (PD on the gyro), pauses 0.5 s and reverses, holding heading 0°, until the rear ToF reads **60 cm** (1200 encoder ticks if the rear ToF has no data). If a stage fails, the laps start anyway. Runs 1–3 in `docs/TESTS.md` (version 1) and the Obstacle video of 4 Dec (an earlier version, before version 2) start from the lot.
+- **Parking at the end** (+15 points): **not yet in the competition program.** Today the car stops at the 13th line (§9.6), so the parking points are not scored. The parking logic is written and kept as its own sketch, [`final_parking`](src/obstacle-challenge/final_parking) (README there, code unchanged). **Tested alone 6 times, 3 following the right wall and 3 the left: 6 of 6 parked fully** ([`docs/TESTS.md`](docs/TESTS.md#final-parking-6-tests-of-the-separate-sketch-final_parking-both-sides)). **Our plan** is to add it at the end of `obstacle_challenge`: when the car stops at the line of corner 13, instead of ending the run it continues with exactly the stages of `final_parking`.
 
 **How the parking will work (plan, from the `final_parking` code)**
 
@@ -838,11 +842,11 @@ The [camera viewer](src/tools/camera_viewer/camera_viewer.html) is the calibrati
 | 3 | Pillars on the map, picture age, pure-pursuit dodge | Done in `obstacle_challenge` v2 (§9.4) |
 | 4 | Window of the straight (pillars first, then lines) | Done in v2 (§9.6) |
 | 5 | Corners by reverse 90° turns, parallel pre-turn | Done in v2 (§9.6) |
-| 6 | Three laps and the stop at the 13th line | Done in v2 (§9.6); shown in the 4 Dec video |
+| 6 | Three laps and the stop at the 13th line | Done in v2 (§9.6); the same sequence is shown in the 4 Dec video (earlier version) |
 | 7 | Start from inside the parking lot, direction chosen there | Done in v2 (§9.7) |
 | 8 | Stall recovery instead of a stop | Done in v2 (§9.10) |
 | 9 | Camera sends the parking walls to the Nano | Not needed by the parking plan: `final_parking` finds the lot limits with the side ToF |
-| 10 | Parallel parking after the third lap | Logic written in `final_parking`; to be added after the 13th-line stop (§9.7) |
+| 10 | Parallel parking after the third lap | `final_parking` tested alone 6 of 6 (both sides); to be added after the 13th-line stop (§9.7) |
 | 11 | Surprise rule: block of a different shape passed as the opposite colour | Plan in §9.12 (camera only) |
 
 ### 9.10 Limits and fallbacks in `obstacle_challenge` (from the code)
@@ -1044,6 +1048,8 @@ The complete list of the **69 problems** we found, with their causes and solutio
 
 ### 10.4 Why each setting has its value
 
+> **Settings can change at the competition.** The values below were set on our practice field before the competition. During the practice time at the venue, where the field can be in another state and the light is different, several of them can be adjusted (speeds, wall distances, ToF stop distances, encoder `TICKS_PER_CM`, camera colour limits). For example, `TICKS_PER_CM` is 9.27 in `open_challenge` (measured 21 Nov) and 21.5 in `obstacle_challenge` version 2: each was set for the tests of its program and will be checked again on the competition field.
+
 Every number below is the value in the competition code (`open_challenge`, `obstacle_challenge`) and comes from a measurement, from the field geometry or from the rules. Settings of the October design that are no longer in the code are listed after the table.
 
 | Setting | Value | Why this value | Evidence |
@@ -1221,7 +1227,7 @@ Status on 24 Nov 2026. "Validated" means tested on the car with a result recorde
 | Sensors: 4 × ToF (unique addresses), BMI160 (own driver), encoder | Done — hardware tests in `src/hardware-tests`; side ToF straight at ~5 cm with ROI 16 × 8 (§6.3) |
 | Steering calibration | Done 21 Nov — centre 85; ±40° took 75 units to the left and 85 to the right, so `open_challenge` uses 85 ± 80 = limits 5 / 165 (PR #39, 24 Nov), and the Obstacle code uses the same 5 / 165 (aligned on 24 Nov 2026). **Open check:** the two sides are not symmetric (75 against 85); the heading integral absorbs the difference, but re-measure with the wheels straight (`docs/TESTS.md`) |
 | **Open Challenge** (`open_challenge`) | **Validated** — 3 laps, 12 corners, stop in the starting section on the first attempt (22 Nov, journal §19.2); video recorded. Six more runs on 24 Nov, three ccw and three cw from different start sections, all with three laps, no wall touch, no repair and a correct stop: 30 of 30 points, round time 24.21–25.19 s (`docs/TESTS.md`, journal §24.11). To do: measure the battery before each run from now on, record the commit, and log runs with 1000 mm corridors |
-| **Obstacle Challenge** (`obstacle_challenge` v2 + `obstacle_camera_v4_19`) | **Version 2 (4 Dec)** — recorded in the Obstacle video of 4 Dec (parking exit, three laps, stop). Version 1 (`obstacle_challenge_v1` + `obstacle_camera_v3_2`) was validated in three logged runs (`docs/TESTS.md`): 3 laps, correct stop, started in the parking lot, no pillar moved; 47 of 62 points each (1:40, 1:41 and 2:00) |
+| **Obstacle Challenge** (`obstacle_challenge` v2 + `obstacle_camera_v4_19`) | **Version 2 (4 Dec)** — no logged runs yet; the team's observation is that it is more reliable than the earlier versions and takes about 2:20 per round. The Obstacle video of 4 Dec (1:43) was recorded with an earlier version that works the same way. Version 1 (`obstacle_challenge_v1` + `obstacle_camera_v3_2`) was validated in three logged runs (`docs/TESTS.md`): 3 laps, correct stop, started in the parking lot, no pillar moved; 47 of 62 points each (1:40, 1:41 and 2:00) |
 | Parking exit (first stage of `obstacle_challenge`) | Started by START; chooses the direction of the round; reverses to the rear ToF at 60 cm (version 2). Runs 1–3 (version 1) also started from the lot |
 | Parking at the end of the round | **Not finished — not programmed yet.** The camera separates the magenta walls but does not send them yet (§9.7) |
 | Camera viewer page | Done — used to set up the new camera board on 19 Nov (journal §17.5) |

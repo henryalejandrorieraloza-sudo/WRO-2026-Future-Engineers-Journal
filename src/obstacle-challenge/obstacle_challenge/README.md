@@ -25,7 +25,7 @@ One START press runs the whole round: **gyro calibration → parking exit → th
 | Centring between the walls | 0.03 °/mm, limited to ±12° | **0.25 °/mm**, limited to ±40° |
 | Safety stops | Stop after 8 s without a corner, 4 s pre-turn, camera silent 0.5 s, stall | **No safety stops.** A stall (motor on, no encoder pulses for 0.5 s) makes the car back up 50 cm and go on. The battery switch is the emergency stop |
 | End of the round | Last line + 0.45 s | Stop when the line of corner 13 (`4 × LAPS + 1`) is seen |
-| Encoder `TICKS_PER_CM` | 9.27 | **21.5** (value in this sketch) |
+| Encoder `TICKS_PER_CM` | 9.27 | **21.5** (value in this sketch, set for our pre-competition tests; adjustable at the venue) |
 
 ## How a run goes
 
@@ -108,6 +108,8 @@ A straight starts at the end of a turn, with the map at (0, 0). For the first `P
 `latErr = (left − right) / 2` in mm; heading correction `0.25 × latErr + latI` (integral 0.02, limited to ±8), limited to ±40°, changing at most 120 °/s; heading PI with `KP_HEAD` 2.0 and `KI_HEAD` 4.0. A wall counts only after 5 readings closer than 90 cm in a row; a reading above 120 cm is not a wall. A wall closer than 20 cm turns the correction fully away from it.
 
 ## Main constants (top of the sketch)
+
+These values were set on our practice field before the competition. Several of them (speeds, wall and ToF distances, the window, `TICKS_PER_CM`) can be adjusted during the practice time at the venue, where the field and the light can be different (README §10.4).
 
 | Constant | Value | Meaning |
 |---|---|---|

@@ -50,7 +50,7 @@ git rev-list --count main
 ## 4. Where the numbers come from
 
 - **Open Challenge:** 6 logged runs in [docs/TESTS.md](TESTS.md), all full three-lap rounds with a correct stop.
-- **Obstacle Challenge:** 3 logged runs with version 1 in [docs/TESTS.md](TESTS.md); version 2 (4 Dec) is shown in the Obstacle video.
+- **Obstacle Challenge:** 3 logged runs with version 1 in [docs/TESTS.md](TESTS.md); version 2 (4 Dec) has no logged runs (about 2:20 per round in practice); the Obstacle video (1:43) shows an earlier version that works the same way.
 - **Steering limits:** 85 ± 80 = 5 / 165 in both programs. The protractor stops (10 and 170) are the record of the test.
 - **Focal length of the camera:** 53.5 px for red and 47.5 px for green pillars at 160 × 120 (`obstacle_camera_v4_19`, re-calibrated 30 Nov); v3.2 used `FOCAL_PX = 50`, confirmed with [src/tools/camera_viewer/camera_viewer.html](../src/tools/camera_viewer/camera_viewer.html) on 24 Nov 2026.
 - **Not measured yet:** stall current of the motor and servo (calculated from the winding resistance), speed over 1 m, Obstacle edge cases in §9.10, and the parking after the third lap (§9.7).
