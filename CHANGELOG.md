@@ -4,6 +4,10 @@ Versions of the car and of this repository. Dates are in 2026.
 
 _v1.9.18 groups the documentation work of 23 November (night, evening and day). v1.9.19 (24 November) is the documentation review before the scoring deadline; v1.9.20 (same day) makes the README easier to read._
 
+## v1.9.52 — 4 December · A README for every code folder
+
+- New READMEs: `src/hardware-tests/servo_noise_test` (setup, phases, counters, result, pins; notes that its servo angles are those of 10–15 Nov), `src/tools/camera_viewer` (what it shows, how to use it, packet, compatibility with v4.19 not yet checked), `src/tools/scenario-roulette` (features, seed, attempt log) and `schemes/sensor-diagrams` (the three Python scripts, how to run them, outputs). Linked from `src/README.md`. Every folder with code now has its own README.
+
 ## v1.9.51 — 4 December · Obstacle video date
 
 - The Obstacle video (`YM4R5eFRwZs`, 1:43) was **uploaded on 24 Nov 2026**; every mention now gives that date instead of 4 Dec (README, `video/`, `src/README.md`, `docs/TESTS.md`, `docs/EVALUATION_ROUTE.md`, journal §27.3).
