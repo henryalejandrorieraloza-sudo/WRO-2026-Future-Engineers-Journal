@@ -6,6 +6,8 @@ Arduino Nano sketch that drives the car through the Obstacle Challenge of WRO 20
 
 One START press runs the whole round: **gyro calibration → parking exit → three laps with pillar dodging → stop**.
 
+**Planned next (not in this code yet):** after the stop at the line of corner 13, continue with the parallel parking of [`final_parking`](../final_parking/README.md) (README §9.7). For the surprise rule we prepared (a block of a different shape passed as the opposite colour), this program needs no change: the camera will send the swapped colour (README §9.12).
+
 ## What changed from version 1
 
 | Item | Version 1 (24 Nov) | Version 2 (this sketch) |

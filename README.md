@@ -126,7 +126,7 @@ For the evaluators: where to find each criterion of the *Future Engineers 2026 D
 ├── src/                     ← all source code (see src/README.md)
 │   ├── hardware-tests/         ← one test per component: motor + encoder, steering servo, 4 TOF + gyroscope, camera, gyro 90° hand turn, 90° turn in motion
 │   ├── open-challenge/         ← open_challenge: the Open Challenge program (3 laps, stops at the start position)
-│   ├── obstacle-challenge/     ← the Obstacle Challenge: driving program with the parking exit (version 2), camera vision (v4.19), and the previous version of each
+│   ├── obstacle-challenge/     ← the Obstacle Challenge: driving program with the parking exit (version 2), camera vision (v4.19), the final-parking sketch (plan), and the previous version of each
 │   └── tools/                  ← browser tools: camera_viewer (test the camera), scenario-roulette (track layouts)
 │   (earlier Open Challenge sketches and older hardware tests: kept in the git history — see src/README.md)
 ├── models/                  ← 28 STL files (26 printed parts including the front protrusion + 2 tyre moulds), renders, full STEP assembly, CAD history v1–v4 (v4 = the final car)
@@ -207,7 +207,7 @@ How the car and this repository meet each rule of the *WRO 2026 Future Engineers
 | 9.18 | Do not move walls; in the Open Challenge do not touch the outer wall | Open: the car keeps 100 mm from the **inner** wall (`INNER_TARGET_MM`), so the outer wall stays far away; any wall closer than 70 mm forces a full correction away from it (`SAFE_WALL_MM`); wheels blocked for 0.5 s → stop |
 | 9.22 / 9.24.2 / 9.24.3 / App. A.2–A.3 | After 3 laps stop completely inside the starting section (no movement after 15 s; judged after 30 s still); passing into the next corner ends the round without the stop points | After the **12th** turn — Open: drives `LSTART − D1` (the start straight measured on lap 2) and stops at the start position; Obstacle: stops when it sees the line at the end of the starting straight (the 13th corner line). Then **active brake for 1 s** (both TB6612FNG inputs HIGH) and the motor is switched off (§8.2, §9.6) |
 | 9.23 | One repair per round; no program upload, no data entry | Nothing to configure: after a repair the car is switched on and started with the same button |
-| 8 (Obstacle) / 1.8.1 | Parking-lot start points only if a full lap is completed | the parking exit is the first stage of `obstacle_challenge` (START button). Runs 1–3 in `docs/TESTS.md` (version 1) and the 4 Dec video (version 2) start in the lot; parking at the end is not programmed (§9.7) |
+| 8 (Obstacle) / 1.8.1 | Parking-lot start points only if a full lap is completed | the parking exit is the first stage of `obstacle_challenge` (START button). Runs 1–3 in `docs/TESTS.md` (version 1) and the 4 Dec video (version 2) start in the lot; parking at the end is written as the separate sketch `final_parking` and planned to follow the 13th-line stop (§9.7) |
 | 3.3 / 3.7 | Own work by the team | The team designed the solution, tested it on the car and can explain the code. Part of the code and documents was written with AI assistance; see [§15](#15-use-of-ai-tools). The commit history shows the origin of each change |
 | 7 | Public GitHub repository in English; README ≥ 5000 characters (modules, link to electromechanical components, build / compile / upload); commented code; photos of every side, top and bottom; team photo; one YouTube video per challenge with ≥ 30 s of autonomous driving; ≥ 3 commits on time; repository public for 12 months after the event; hard copy at the International Final | See [§14.1 Submission checklist](#141-submission-checklist) |
 
@@ -479,6 +479,7 @@ flowchart LR
 | Obstacle vision v4.19 | Camera | Locked camera, 160 × 120, colours corrected with the white floor of each picture, two-level red / green pillars, cleaning of patches that can never be a pillar, 2 × 2 blocks, time filter, pillar position in cm (§9.3), parking wall by shape, orange and blue lines (§9.2); 14-field message to the Nano. Previous version: `obstacle_camera_v3_2` | [`obstacle_camera_v4_19`](src/obstacle-challenge/obstacle_camera_v4_19) |
 | Obstacle driving program (version 2) | Nano | Parking exit, laps by floor lines outside the window of each straight (pre-turn by gyro, front ToF 15 cm, reverse 90° turn, rear ToF 45 cm), pillar dodging by pure pursuit on an odometry map inside the window, with the car position at the time of the picture (§9.4), wall centring (§9.5), stall recovery, stop at the line of corner 13 (§9.6). Previous version: `obstacle_challenge_v1` | [`obstacle_challenge`](src/obstacle-challenge/obstacle_challenge) |
 | Parking exit (first stage of the Obstacle program) | Nano | Leaves the parking space after START: the side ToF choose the direction of the round, 45° gyro turn, counter-steer, reverse until the rear ToF reads 60 cm (§9.7) | [`obstacle_challenge`](src/obstacle-challenge/obstacle_challenge) |
+| Final parking (separate sketch, plan: after the 13th-line stop) | Nano | Turn-around in front of the wall (front ToF 150 mm, 75° reverse arc, rear ToF 60 mm, forward to 180°), wall following at 245 mm with one side ToF, counts the two parking-lot limits (side ≤ 45 mm), reverses into the lot in two 45° gyro arcs (§9.7) | [`final_parking`](src/obstacle-challenge/final_parking) |
 | Scenario Roulette | PC browser | Draws valid official track layouts to test on and scores Open Challenge attempts | [`index.html`](src/tools/scenario-roulette/index.html) |
 
 ### 7.3 Inside the two driving programs
@@ -641,7 +642,8 @@ The program that drives the round is [`obstacle_challenge.ino`](src/obstacle-cha
 | Pillars on a map, pure-pursuit dodge, window of the straight | `obstacle_challenge` v2 (§9.4–9.5) | Shown in the Obstacle video of 4 Dec. The map and the steering law come from v1, validated in runs 1–3 (`docs/TESTS.md`) |
 | Corners, laps and the stop at the 13th line | `obstacle_challenge` v2 (§9.6) | Shown in the Obstacle video of 4 Dec; v1 did three logged runs of three laps |
 | Start from inside the parking lot | `obstacle_challenge` v2 (§9.7) | Shown in the Obstacle video of 4 Dec; runs 1–3 (v1) also started from the lot |
-| Parking after the third lap | — | Not programmed (§9.7) |
+| Parking after the third lap | [`final_parking`](src/obstacle-challenge/final_parking) (separate sketch) | Written; plan: continue from the 13th-line stop with its logic (§9.7) |
+| Surprise rule: block of a different shape → opposite colour | `obstacle_camera_v4_19` (plan) | Plan with flowchart, not programmed (§9.12) |
 
 Flow of one round:
 
@@ -790,7 +792,36 @@ The gyroscope scale is `1.007` in both programs. The yaw printed at the end of a
 ### 9.7 Parking
 
 - **Start from inside the parking lot** (+7 points): the parking exit is the first stage of [`obstacle_challenge`](src/obstacle-challenge/obstacle_challenge), started by the START button. The two side ToF measure the free space; the more open side is the exit side and the direction of the round. The car turns 45° toward it by gyro at PWM 90, counter-steers back to heading 0° (PD on the gyro), pauses 0.5 s and reverses, holding heading 0°, until the rear ToF reads **60 cm** (1200 encoder ticks if the rear ToF has no data). If a stage fails, the laps start anyway. Runs 1–3 in `docs/TESTS.md` (version 1) and the Obstacle video of 4 Dec (version 2) start from the lot.
-- **Parking at the end** (+15 points): **not programmed.** The car stops at the 13th line instead (§9.6), so the parking points are not scored. The camera separates the parking walls (they are never reported as pillars), but the message to the Nano has no wall field yet.
+- **Parking at the end** (+15 points): **not yet in the competition program.** Today the car stops at the 13th line (§9.6), so the parking points are not scored. The parking logic is written and kept as its own sketch, [`final_parking`](src/obstacle-challenge/final_parking) (README there, code unchanged). **Our plan** is to add it at the end of `obstacle_challenge`: when the car stops at the line of corner 13, instead of ending the run it continues with exactly the stages of `final_parking`.
+
+**How the parking will work (plan, from the `final_parking` code)**
+
+1. **Turn around in front of the wall:** forward with the heading held by the gyro until the front ToF reads **150 mm**; full lock away from the followed wall and reverse until the car has turned **75°**; straight back until the rear ToF reads **60 mm**; forward with the opposite steering until the total turn is **180°**.
+2. **Find the wall:** straight back 400 encoder ticks, then forward slowly (PWM 25) until the side ToF sees the wall between 80 and 2500 mm.
+3. **Follow the wall:** keep **245 mm** from the right wall (255 mm from the left) with a distance controller that sets the target heading (±18°) and a gyro PI that follows it. A side jump of 150 mm slows the car to PWM 20.
+4. **Count the parking-lot limits:** a side reading of **45 mm or less** is a limit passing beside the car. The first one is passed holding the heading; at the second one the car moves 45 ticks forward.
+5. **Reverse into the lot in two arcs:** full lock toward the wall and reverse until the car has turned **45°**, then the opposite lock until the yaw is back within **5°** of the wall direction → stop.
+
+Every stage has a timeout and the encoder has a 1.5 s stall check. The points to solve when merging (which wall to follow from the direction of the round, the servo centre 90 vs 85 and the encoder counting of version 2, and rule 9.21 for the turn-around) are listed in the [`final_parking` README](src/obstacle-challenge/final_parking/README.md#to-do-when-it-is-merged-into-obstacle_challenge).
+
+```mermaid
+flowchart TD
+    L13([Line of corner 13 seen<br/>today: STOP]) --> A[APPROACH: forward, gyro heading 0<br/>until front ToF 150 mm]
+    A --> R1[Reverse with full lock away from the wall<br/>until turn = 75 deg]
+    R1 --> B[Straight back until rear ToF 60 mm]
+    B --> E[Forward with opposite steering<br/>until turn = 180 deg]
+    E --> PF[Straight back 400 ticks]
+    PF --> WW{Side ToF sees the wall<br/>80-2500 mm?}
+    WW -- no, PWM 25 forward --> WW
+    WW -- yes --> F[FOLLOW: 245 mm from the wall<br/>distance -> heading -> gyro PI]
+    F --> M{Side ToF <= 45 mm?<br/>parking-lot limit}
+    M -- no --> F
+    M -- limit 1 --> H[Hold heading until clear] --> F
+    M -- limit 2 --> FW[Forward 45 ticks<br/>lock toward the wall]
+    FW --> P1[Reverse until turn = 45 deg]
+    P1 --> P2[Counter-lock, reverse<br/>until yaw within 5 deg]
+    P2 --> D([Parked: stop])
+```
 
 ### 9.8 Camera viewer
 
@@ -810,8 +841,9 @@ The [camera viewer](src/tools/camera_viewer/camera_viewer.html) is the calibrati
 | 6 | Three laps and the stop at the 13th line | Done in v2 (§9.6); shown in the 4 Dec video |
 | 7 | Start from inside the parking lot, direction chosen there | Done in v2 (§9.7) |
 | 8 | Stall recovery instead of a stop | Done in v2 (§9.10) |
-| 9 | Camera sends the parking walls to the Nano | To do — not in the message |
-| 10 | Parallel parking after the third lap | Not programmed |
+| 9 | Camera sends the parking walls to the Nano | Not needed by the parking plan: `final_parking` finds the lot limits with the side ToF |
+| 10 | Parallel parking after the third lap | Logic written in `final_parking`; to be added after the 13th-line stop (§9.7) |
+| 11 | Surprise rule: block of a different shape passed as the opposite colour | Plan in §9.12 (camera only) |
 
 ### 9.10 Limits and fallbacks in `obstacle_challenge` (from the code)
 
@@ -869,7 +901,42 @@ flowchart TD
     W2 -- yes --> C
 ```
 
-The run ends only at the 13th line; there is no parking at the end of the round (§9.7).
+Today the run ends at the 13th line; the parking at the end is planned to continue from there with the logic of `final_parking` (§9.7).
+
+### 9.12 Surprise rule: plan for a block of a different shape
+
+**Status (4 Dec 2026): plan, not programmed.** The surprise rule is only announced at the competition. The case we prepared for is a **block whose width-to-height ratio is different from a normal pillar**, which the car must treat as the **opposite colour**: a red surprise block is passed as if it were green (on its left), and a green one as if it were red (on its right).
+
+**Why the shape works.** A normal pillar is 50 mm wide and 100 mm tall, so in the picture its height is about **twice its width** at any distance (the ratio does not depend on how far it is). The camera already keeps the box of every pillar (`left`, `right`, `top`, `bottom` in `struct Pillar`) and already uses a shape ratio: a red patch at least **1.2 times wider than tall** (`WALL_MIN_ASPECT_X10 = 12`) is a parking wall, not a pillar. The surprise test uses the same idea.
+
+**What will change, and where**
+
+| Board | Change | Why |
+|---|---|---|
+| Camera (`obstacle_camera_v4_19`, `sendToNano()`) | Compute `aspect = height × 10 / width` from the box of the closest pillar. If it is outside the band of a normal pillar → **surprise block** | Same integer style as `WALL_MIN_ASPECT_X10` |
+| Camera | For a surprise block, **send the opposite colour** in the `color` field (1 ↔ 2) **before** `correct` is computed | The Nano then dodges it to the correct side with **no change to the driving program**: the map, the dodge side and `PIL_TARGET_CM` all follow the colour it receives |
+| Camera | Only decide when the whole block is in the picture (not touching the top row or the sides) and the shape is the same for **3 pictures in a row** | One noisy picture must not swap the colour of a normal pillar |
+| Camera | Distance of a surprise block from its **bottom row**, not from its width | `distCm` comes from the width with the pillar focal (53.5 / 47.5); a block of another width would be placed at the wrong distance |
+| Camera | Check the **order of the tests**: a lying red block is wider than tall, like the parking wall | It must not be turned into magenta; the wall is much longer, so a maximum width (or a minimum aspect) separates them |
+
+**Thresholds to measure** with the camera viewer and the Serial status lines: the aspect of a normal red and green pillar and of the surprise block at 10, 20, 30 and 40 cm, in the light of the venue. The limit goes halfway between the two groups, and the measurements will be logged in `docs/TESTS.md`.
+
+```mermaid
+flowchart TD
+    P[Closest pillar found<br/>box: left, right, top, bottom] --> V{Whole block in the picture?<br/>not at the top row or the sides}
+    V -- no --> N[Send the colour as seen]
+    V -- yes --> A[aspect = height x 10 / width]
+    A --> B{aspect inside the band<br/>of a normal pillar?}
+    B -- yes --> N
+    B -- no --> W{Red and very wide?<br/>parking wall}
+    W -- yes --> MG[Magenta: not a pillar]
+    W -- no --> T{Same shape for<br/>3 pictures in a row?}
+    T -- no --> N
+    T -- yes --> S[Surprise block:<br/>red and green swapped, distance from the bottom row]
+    S --> C[correct, distCm, latCm computed<br/>with the new colour]
+    N --> C
+    C --> M[$ message to the Nano<br/>driving program unchanged]
+```
 
 ---
 

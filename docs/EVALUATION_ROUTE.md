@@ -17,7 +17,7 @@ A reading route for the judges, in the order that follows the Future Engineers 2
 |---|---|---|
 | 1. Mobility and mechanical design | §5 (chassis, drive, steering, wheels, iterations) | [models/](../models/README.md), [CHANGELOG.md](../CHANGELOG.md) |
 | 2. Power and sensor architecture | §6 (power budget, pin map, sensors and calibration) | [schemes/README.md](../schemes/README.md) |
-| 3. Software architecture and obstacle strategy | §7 (modules), §8 (Open state machine), §9 (Obstacle map, vision and laps) | [src/README.md](../src/README.md) |
+| 3. Software architecture and obstacle strategy | §7 (modules), §8 (Open state machine), §9 (Obstacle map, vision and laps; parking plan §9.7, surprise-rule plan §9.12) | [src/README.md](../src/README.md) |
 | 4. Systems thinking and engineering decisions | §10 (constraints, trade-offs, risks, why each value) | [docs/ENGINEERING_JOURNAL.md](ENGINEERING_JOURNAL.md) |
 | 5. Reproducibility and GitHub quality | §1 (structure), §11 (testing), §12 (build and upload), §14 (versions) | [docs/TESTS.md](TESTS.md), [docs/COMMITS.md](COMMITS.md) |
 

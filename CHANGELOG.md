@@ -4,6 +4,13 @@ Versions of the car and of this repository. Dates are in 2026.
 
 _v1.9.18 groups the documentation work of 23 November (night, evening and day). v1.9.19 (24 November) is the documentation review before the scoring deadline; v1.9.20 (same day) makes the README easier to read._
 
+## v1.9.49 — 4 December · Plans for the final parking and the surprise rule
+
+- **New sketch `src/obstacle-challenge/final_parking`** (the team's parallel-parking logic, code unchanged) with its README: stages, state diagram, constants, safety, and what must change when it is merged into `obstacle_challenge` (servo centre 90 vs 85, encoder counting, which wall to follow, rule 9.21).
+- **README §9.7:** the parking at the end is now a plan: after the stop at the line of corner 13 the run will continue with the logic of `final_parking`; step list and flowchart.
+- **README §9.12 (new):** plan for a surprise-rule block of a different width-to-height ratio, passed as the opposite colour: the camera compares the box shape and sends the swapped colour, so the Nano program does not change; table of changes, thresholds to measure and flowchart.
+- Status tables, roadmap, rules table, programs table, `src/README.md`, the two Obstacle READMEs, `docs/EVALUATION_ROUTE.md` and journal §27.4 updated.
+
 ## v1.9.48 — 4 December · Obstacle Challenge version 2 and camera v4.19
 
 - **New competition programs for the Obstacle Challenge:** `src/obstacle-challenge/obstacle_challenge/obstacle_challenge.ino` is now **version 2** (parking exit that chooses the direction, a window on each straight for pillars and then lines, pillars placed from the car position at the time of the picture, parallel pre-turn and turn at 15 cm from the front wall, back-up to 45 cm, stall recovery instead of stops, stop at the 13th line), and `src/obstacle-challenge/obstacle_camera_v4_19` is the new camera (floor colour correction, two-level pillars, cleaning, focal 53.5 / 47.5, 20 MHz clock). The comments of the driving sketch were translated into English; the code is unchanged (checked line by line).

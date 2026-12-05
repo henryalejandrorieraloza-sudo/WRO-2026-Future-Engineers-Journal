@@ -85,3 +85,14 @@ Frames per second and lock state, the pillar (colour, cm ahead, cm to the side),
 ## Limits (from the sketch)
 
 Very bright or cool light, or gamma 1.25, can still give green specks at the black wall base (never a reported pillar more than v4.15). A yellow object at the wall base is wide and is shown as magenta. The faded near part of the orange line in the green-light venue is partly missed, and very thin far lines (1–2 px) are not seen.
+
+## Planned: surprise-rule block (not programmed)
+
+For a surprise block whose width-to-height ratio is different from a normal pillar (50 × 100 mm, so about twice as tall as wide in the picture), the plan is to add in `sendToNano()`:
+
+- `aspect = (bottom − top + 1) × 10 / (right − left + 1)`, the same integer style as `WALL_MIN_ASPECT_X10`;
+- only when the block is whole in the picture (not on the top row or the sides) and the shape holds for 3 pictures in a row;
+- if the aspect is outside the band of a normal pillar: send the **opposite colour** (1 ↔ 2) before `correct` is computed, and take the distance from the bottom row instead of the width;
+- keep a lying red block from being turned into a magenta parking wall (the wall is much longer).
+
+The Nano program does not change. The thresholds will be measured with the camera viewer at 10–40 cm. Full plan and flowchart: README §9.12.
