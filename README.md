@@ -221,7 +221,7 @@ How the car and this repository meet each rule of the *WRO 2026 Future Engineers
 | **Left** | **Right** | **Bottom** |
 | <img src="v-photos/left.jpg" width="260"> | <img src="v-photos/right.jpg" width="260"> | <img src="v-photos/bottom.jpg" width="260"> |
 
-| Open Challenge (34 s) | Obstacle Challenge (version 2, 4 Dec) |
+| Open Challenge (34 s) | Obstacle Challenge (4 Dec, 1:43) |
 |---|---|
 | <a href="https://www.youtube.com/watch?v=4p94mWkXhsk"><img src="video/thumbnails/open_challenge_thumbnail.jpg" width="380"></a> | <a href="https://www.youtube.com/watch?v=YM4R5eFRwZs"><img src="video/thumbnails/obstacle_challenge_4dec_thumbnail.jpg" width="380"></a> |
 
