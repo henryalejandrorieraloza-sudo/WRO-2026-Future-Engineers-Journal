@@ -2166,7 +2166,7 @@ Other changes: straights at PWM 45 instead of 70; the turn starts at 15 cm from 
 
 ### 27.3 Status
 
-- The [Obstacle video of 4 December](https://www.youtube.com/watch?v=YM4R5eFRwZs) (1:43) was recorded with an **earlier version** of the programs; there was no time to record version 2. Both work the same way. Version 2 is more reliable in our practice but slower, about 2:20 per round on average; its runs were not logged one by one.
+- The [Obstacle video](https://www.youtube.com/watch?v=YM4R5eFRwZs) (uploaded on 24 November, 1:43) was recorded with an **earlier version** of the programs; there was no time to record version 2. Both work the same way. Version 2 is more reliable in our practice but slower, about 2:20 per round on average; its runs were not logged one by one.
 - The comments of the new driving sketch were translated into English for the repository; the code was not changed (checked line by line with the comments removed). The Serial Monitor messages are still in Spanish; the [README glossary](../src/obstacle-challenge/obstacle_challenge/README.md#serial-monitor-glossary-messages-are-in-spanish) translates them.
 - Version 2 uses `TICKS_PER_CM` = 21.5, while `open_challenge` uses the 9.27 measured on 21 November. Each value was set for the tests of its own program on our practice field; like other settings, they will be checked again during the practice time at the venue, where the field can be in a different state (README §10.4).
 - The previous versions are kept in `src/` as `obstacle_challenge_v1` and `obstacle_camera_v3_2`.

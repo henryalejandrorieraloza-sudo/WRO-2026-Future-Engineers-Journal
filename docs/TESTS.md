@@ -32,7 +32,7 @@ How the points are counted:
 
 ## Obstacle Challenge: 3 runs logged (rule 10.2, maximum 62 points; driving program `obstacle_challenge` version 1, now `obstacle_challenge_v1`, with the parking exit as its first stage)
 
-These three runs were made with version 1 (`obstacle_challenge_v1` + `obstacle_camera_v3_2`). Version 2 (`obstacle_challenge` + `obstacle_camera_v4_19`, 4 Dec 2026) had **no logged runs** before the deadline; in the team's practice it is more reliable than the earlier versions and takes **about 2:20 per round on average**. The [Obstacle video of 4 Dec](https://www.youtube.com/watch?v=YM4R5eFRwZs) (1:43) was recorded with an earlier version of the programs that works the same way.
+These three runs were made with version 1 (`obstacle_challenge_v1` + `obstacle_camera_v3_2`). Version 2 (`obstacle_challenge` + `obstacle_camera_v4_19`, 4 Dec 2026) had **no logged runs** before the deadline; in the team's practice it is more reliable than the earlier versions and takes **about 2:20 per round on average**. The [Obstacle video](https://www.youtube.com/watch?v=YM4R5eFRwZs) (uploaded 24 Nov 2026, 1:43) was recorded with an earlier version of the programs that works the same way.
 
 Procedure: place the car at the start of the Obstacle track with the pillars set (Scenario Roulette), press START, and record each run. One row per attempt, with the points of each criterion of rule 10.2. The `>>> FINAL` line of the Serial Monitor gives the stop position; copy it to Notes. The driver leaves the parking space itself (parking exit is its first stage). The stop inside the parking lot (1.8.2 / 1.8.3) is not implemented yet, so those columns stay at 0.
 

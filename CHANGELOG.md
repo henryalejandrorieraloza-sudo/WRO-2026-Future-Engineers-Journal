@@ -4,6 +4,10 @@ Versions of the car and of this repository. Dates are in 2026.
 
 _v1.9.18 groups the documentation work of 23 November (night, evening and day). v1.9.19 (24 November) is the documentation review before the scoring deadline; v1.9.20 (same day) makes the README easier to read._
 
+## v1.9.51 — 4 December · Obstacle video date
+
+- The Obstacle video (`YM4R5eFRwZs`, 1:43) was **uploaded on 24 Nov 2026**; every mention now gives that date instead of 4 Dec (README, `video/`, `src/README.md`, `docs/TESTS.md`, `docs/EVALUATION_ROUTE.md`, journal §27.3).
+
 ## v1.9.50 — 4 December · Obstacle video cover, timing, tunable settings, parking tests
 
 - **Video:** the cover made by the team (1:43) replaces the generated card (`video/thumbnails/obstacle_challenge_4dec_thumbnail.jpg`). The documentation now says that the 4 Dec video was recorded with an **earlier version** of the programs (no time to record version 2), that both work the same way, and that version 2 is more reliable but takes about 2:20 per round (team observation; its runs were not logged).
